@@ -1,0 +1,9 @@
+{
+  "id": "eventId",
+  "asset": "unitName",
+  "batch": "lot",
+  "location": "bay",
+  "time": "clockMs",
+  "status": "state",
+  "quality": "validity"
+}

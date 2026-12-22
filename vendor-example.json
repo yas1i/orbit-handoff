@@ -1,0 +1,92 @@
+[
+  {
+    "eventId": "e1",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "DS-01",
+    "clockMs": 1000,
+    "state": "picked",
+    "validity": "good"
+  },
+  {
+    "eventId": "e2",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2200,
+    "state": "arrived",
+    "validity": "good"
+  },
+  {
+    "eventId": "e2",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2200,
+    "state": "arrived",
+    "validity": "good"
+  },
+  {
+    "eventId": "e3",
+    "unitName": "robot-7",
+    "lot": "WRONG",
+    "bay": "LS-01",
+    "clockMs": 2400,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e4",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2000,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e5",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2600,
+    "state": "confirmed",
+    "validity": "bad"
+  },
+  {
+    "eventId": "e6",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2800,
+    "state": "hold",
+    "validity": "good"
+  },
+  {
+    "eventId": "e7",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3000,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e8",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3200,
+    "state": "inspected",
+    "validity": "good"
+  },
+  {
+    "eventId": "e9",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3400,
+    "state": "confirmed",
+    "validity": "good"
+  }
+]
