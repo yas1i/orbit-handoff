@@ -89,3 +89,19 @@ test('incorrect lot never passes the mapping contract', () => {
   assert.equal(score(wrong).passed, false)
   assert.throws(() => score([], {}))
 })
+
+test('published research cards link to all four records and corresponding DOIs', () => {
+  const papers = load('src/research.json')
+  const page = readFileSync('index.html', 'utf8')
+  assert.deepEqual(
+    papers.map((p) => p.record),
+    [23858322, 22261067, 22087563, 21910586],
+  )
+  for (const p of papers) {
+    for (const file of [page, readFileSync('Space.md', 'utf8'), readFileSync('README.md', 'utf8')]) {
+      assert.ok(file.includes('https://zenodo.org/records/' + p.record))
+      assert.ok(file.includes('https://doi.org/' + p.doi))
+    }
+    assert.ok(page.includes('data-paper="' + p.case + '"'))
+  }
+})

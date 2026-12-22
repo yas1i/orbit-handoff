@@ -677,5 +677,20 @@ function connector() {
 function route() {
   openCase(/^#[1-7]$/.test(location.hash) ? Number(location.hash[1]) - 1 : 0)
 }
-window.addEventListener('hashchange', route)
+document.querySelectorAll('[data-paper]').forEach((button) => {
+  button.onclick = () => {
+    const next = Number(button.dataset.paper) - 1
+    if (next !== current) openCase(next)
+    else {
+      try {
+        window.history.replaceState(null, '', '#' + (next + 1))
+      } catch {}
+    }
+    $('intro').scrollIntoView?.()
+    $('restart').focus({ preventScroll: true })
+  }
+})
+window.addEventListener('hashchange', () => {
+  if (/^#[1-7]$/.test(location.hash)) route()
+})
 route()

@@ -385,12 +385,41 @@
           font-size: 21px;
         }
       }
+      #research {
+        scroll-margin-top: 22px;
+        margin-top: 38px;
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+      }
+      .papers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+        gap: 15px;
+      }
+      .papers .panel {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        overflow-wrap: anywhere;
+      }
+      .papers h3 {
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+      .papers .rule {
+        margin-top: auto;
+      }
+      .papers .mono {
+        font-size: 13px;
+      }
     </style>
   </head>
   <body>
     <header>
       <div class="flex"><strong>◉ ORBIT</strong><span class="tag">Industrial challenges</span></div>
       <nav>
+        <a href="#research" id="researchLink">Research ↓</a>
         <a href="https://github.com/yas1i/orbit-handoff" target="_blank" rel="noopener">Source ↗</a> &nbsp;
         <a href="https://github.com/yas1i/orbit-handoff/discussions/5" target="_blank" rel="noopener"
           >Community ↗</a
@@ -423,6 +452,50 @@
           </details>
         </article>
       </div>
+      <section id="research" aria-labelledby="researchTitle" tabindex="-1">
+        <div class="row">
+          <small>Research library · Zenodo</small><a href="#intro">Back to challenge ↑</a>
+        </div>
+        <h2 id="researchTitle">What evidence would you trust?</h2>
+        <p>
+          Four publications by
+          <a href="https://orcid.org/0009-0009-4021-6213" target="_blank" rel="noopener">Yasir Musawar</a>
+          explore how people and machines check each other’s decisions. Each question below connects a paper
+          to a fictional Orbit case. The exercises do not validate the research or certify a system.
+        </p>
+        <div class="papers"><article class="panel">
+    <small>Technical note · 1 Nov 2026</small>
+    <h3><a href="https://zenodo.org/records/23858322" target="_blank" rel="noopener">HERMES–AEGIS: AI-assisted security for operational technology with structural separation from the plant ↗</a></h3>
+    <a class="mono" href="https://doi.org/10.5281/zenodo.23858322" target="_blank" rel="noopener">DOI 10.5281/zenodo.23858322</a>
+    <p>The note describes how an AI assistant can examine industrial evidence while remaining separated from plant controls.</p>
+    <div class="rule">When a machine goes quiet, what can an analyst conclude from the last good reading alone?</div>
+    <button class="compact" data-paper="5">Try 05 · The Silent Machine →</button>
+  </article>
+<article class="panel">
+    <small>Preprint · 2 Sept 2026</small>
+    <h3><a href="https://zenodo.org/records/22261067" target="_blank" rel="noopener">HERMES-OT: Hierarchical Embedded Reasoning Models for Predictive Cyber-Physical Defence in Industrial Control Systems ↗</a></h3>
+    <a class="mono" href="https://doi.org/10.5281/zenodo.22261067" target="_blank" rel="noopener">DOI 10.5281/zenodo.22261067</a>
+    <p>This proposal explores how specialised models could connect industrial telemetry with equipment relationships and physical consequences.</p>
+    <div class="rule">Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?</div>
+    <button class="compact" data-paper="6">Try 06 · The Midnight Shift →</button>
+  </article>
+<article class="panel">
+    <small>Preprint · 24 Aug 2026</small>
+    <h3><a href="https://zenodo.org/records/22087563" target="_blank" rel="noopener">Baseerat: Measuring the Oversight Gap When a Computer-Use Agent's Overseer Cannot See the Screen ↗</a></h3>
+    <a class="mono" href="https://doi.org/10.5281/zenodo.22087563" target="_blank" rel="noopener">DOI 10.5281/zenodo.22087563</a>
+    <p>This study examines how people who cannot see an agent’s screen can independently check its account of what happened.</p>
+    <div class="rule">If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?</div>
+    <button class="compact" data-paper="3">Try 03 · The Blind Camera →</button>
+  </article>
+<article class="panel">
+    <small>Publication · 13 Aug 2026</small>
+    <h3><a href="https://zenodo.org/records/21910586" target="_blank" rel="noopener">A Virological Model of Prompt Injection in Agentic AI: Within-Agent Replication, Latent Reservoirs, and Quasispecies Escape as a Multi-Scale Defence Framework ↗</a></h3>
+    <a class="mono" href="https://doi.org/10.5281/zenodo.21910586" target="_blank" rel="noopener">DOI 10.5281/zenodo.21910586</a>
+    <p>This paper uses mathematical modelling and simulation to study how untrusted instructions can persist in an AI system and spread between agents.</p>
+    <div class="rule">Which incoming values should remain data even if a downstream assistant reads them?</div>
+    <button class="compact" data-paper="7">Try 07 · The Universal Connector →</button>
+  </article></div>
+      </section>
       <footer>
         WAJD · Fictional scenarios only. No machine control or safety approval.
         <a href="https://github.com/yas1i/orbit-handoff/issues/new/choose" target="_blank" rel="noopener"
@@ -1570,7 +1643,22 @@ function connector() {
 function route() {
   openCase(/^#[1-7]$/.test(location.hash) ? Number(location.hash[1]) - 1 : 0)
 }
-window.addEventListener('hashchange', route)
+document.querySelectorAll('[data-paper]').forEach((button) => {
+  button.onclick = () => {
+    const next = Number(button.dataset.paper) - 1
+    if (next !== current) openCase(next)
+    else {
+      try {
+        window.history.replaceState(null, '', '#' + (next + 1))
+      } catch {}
+    }
+    $('intro').scrollIntoView?.()
+    $('restart').focus({ preventScroll: true })
+  }
+})
+window.addEventListener('hashchange', () => {
+  if (/^#[1-7]$/.test(location.hash)) route()
+})
 route()
 
     </script>

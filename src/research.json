@@ -1,0 +1,54 @@
+[
+  {
+    "title": "HERMES–AEGIS: AI-assisted security for operational technology with structural separation from the plant",
+    "author": "Yasir Musawar",
+    "date": "2026-11-01",
+    "kind": "Technical note",
+    "doi": "10.5281/zenodo.23858322",
+    "record": 23858322,
+    "short": "HERMES–AEGIS",
+    "summary": "The note describes how an AI assistant can examine industrial evidence while remaining separated from plant controls.",
+    "case": 5,
+    "challenge": "The Silent Machine",
+    "question": "When a machine goes quiet, what can an analyst conclude from the last good reading alone?"
+  },
+  {
+    "title": "HERMES-OT: Hierarchical Embedded Reasoning Models for Predictive Cyber-Physical Defence in Industrial Control Systems",
+    "author": "Yasir Musawar",
+    "date": "2026-09-02",
+    "kind": "Preprint",
+    "doi": "10.5281/zenodo.22261067",
+    "record": 22261067,
+    "short": "HERMES-OT",
+    "summary": "This proposal explores how specialised models could connect industrial telemetry with equipment relationships and physical consequences.",
+    "case": 6,
+    "challenge": "The Midnight Shift",
+    "question": "Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?"
+  },
+  {
+    "title": "Baseerat: Measuring the Oversight Gap When a Computer-Use Agent's Overseer Cannot See the Screen",
+    "author": "Yasir Musawar",
+    "date": "2026-08-24",
+    "kind": "Preprint",
+    "doi": "10.5281/zenodo.22087563",
+    "record": 22087563,
+    "short": "Baseerat",
+    "summary": "This study examines how people who cannot see an agent’s screen can independently check its account of what happened.",
+    "case": 3,
+    "challenge": "The Blind Camera",
+    "question": "If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?"
+  },
+  {
+    "title": "A Virological Model of Prompt Injection in Agentic AI: Within-Agent Replication, Latent Reservoirs, and Quasispecies Escape as a Multi-Scale Defence Framework",
+    "author": "Yasir Musawar",
+    "date": "2026-08-13",
+    "kind": "Publication",
+    "doi": "10.5281/zenodo.21910586",
+    "record": 21910586,
+    "short": "Prompt injection across agents",
+    "summary": "This paper uses mathematical modelling and simulation to study how untrusted instructions can persist in an AI system and spread between agents.",
+    "case": 7,
+    "challenge": "The Universal Connector",
+    "question": "Which incoming values should remain data even if a downstream assistant reads them?"
+  }
+]

@@ -1,4 +1,6 @@
 # Orbit Handoff
+[Research library · 4 Zenodo papers](#research-behind-the-questions)
+
 **[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
 
 | Case | Task | Success condition |
@@ -14,6 +16,48 @@
 Open index.html locally or use either hosted site. Completed runs are kept in browser storage where allowed, up to 30 attempts. Export JSON to compare approaches. The simulation does not connect to any devices. The camera case compares metadata, not pixels. A passing connector example demonstrates agreement with one published trace only.
 
 Build with node build.mjs after editing src/. Run node --test test.mjs. The optional UI check uses jsdom 26 and node ui-test.cjs. No runtime dependencies. The original single-case page remains available as [original.html](original.html).
+
+## Research behind the questions
+
+[Read the interactive guide](https://yas1i.github.io/orbit-handoff/#research) · [Yasir Musawar on ORCID](https://orcid.org/0009-0009-4021-6213)
+
+A robot reports a delivery. A camera disagrees. An assistant offers an explanation. What evidence would you need before trusting any of them?
+
+These four works by Yasir Musawar explore related questions. The pairings below are prompts for community experiments. Orbit’s synthetic scores do not validate the papers or establish industrial certification.
+
+### [HERMES–AEGIS: AI-assisted security for operational technology with structural separation from the plant](https://zenodo.org/records/23858322)
+
+Technical note · 1 November 2026 · [DOI 10.5281/zenodo.23858322](https://doi.org/10.5281/zenodo.23858322)
+
+The note describes how an AI assistant can examine industrial evidence while remaining separated from plant controls.
+
+**[Try The Silent Machine](https://yas1i.github.io/orbit-handoff/#5)** — When a machine goes quiet, what can an analyst conclude from the last good reading alone?
+
+### [HERMES-OT: Hierarchical Embedded Reasoning Models for Predictive Cyber-Physical Defence in Industrial Control Systems](https://zenodo.org/records/22261067)
+
+Preprint · 2 September 2026 · [DOI 10.5281/zenodo.22261067](https://doi.org/10.5281/zenodo.22261067)
+
+This proposal explores how specialised models could connect industrial telemetry with equipment relationships and physical consequences.
+
+**[Try The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6)** — Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?
+
+### [Baseerat: Measuring the Oversight Gap When a Computer-Use Agent's Overseer Cannot See the Screen](https://zenodo.org/records/22087563)
+
+Preprint · 24 August 2026 · [DOI 10.5281/zenodo.22087563](https://doi.org/10.5281/zenodo.22087563)
+
+This study examines how people who cannot see an agent’s screen can independently check its account of what happened.
+
+**[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3)** — If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
+
+### [A Virological Model of Prompt Injection in Agentic AI: Within-Agent Replication, Latent Reservoirs, and Quasispecies Escape as a Multi-Scale Defence Framework](https://zenodo.org/records/21910586)
+
+Publication · 13 August 2026 · [DOI 10.5281/zenodo.21910586](https://doi.org/10.5281/zenodo.21910586)
+
+This paper uses mathematical modelling and simulation to study how untrusted instructions can persist in an AI system and spread between agents.
+
+**[Try The Universal Connector](https://yas1i.github.io/orbit-handoff/#7)** — Which incoming values should remain data even if a downstream assistant reads them?
+
+[Share a counterexample or propose a replication](https://github.com/yas1i/orbit-handoff/discussions/5). Use fictional data and identify the claim you tested.
 
 ## Where this began
 

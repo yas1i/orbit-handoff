@@ -72,4 +72,10 @@ assert.match($('report').textContent, /valid JSON/)
 assert.equal($('count').textContent, '7 of 7 passed')
 assert.deepEqual(errors, [])
 console.log('PASS all 7 activities, shift retry, duplicate field and malformed input')
+for (const button of d.querySelectorAll('[data-paper]')) {
+  button.click()
+  assert.equal(w.location.hash, '#' + button.dataset.paper)
+}
+assert.deepEqual(errors, [])
+console.log('PASS research navigation')
 dom.window.close()
