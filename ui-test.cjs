@@ -94,6 +94,13 @@ async function verify() {
   assert.equal(w.localStorage.length, 0)
   assert.equal($('count').textContent, '0 of 7 passed')
   assert.deepEqual(errors, [])
+  const bench = $('verify')
+  assert.match(bench.textContent, /Wrong lot/)
+  for (const [i, label] of ['REVIEW', 'REVIEW', 'MATCH', 'MATCH'].entries()) {
+    bench.querySelectorAll('.choices button')[i].click()
+    await settle()
+    assert.equal(bench.querySelector('h2').textContent, label)
+  }
   const lab = $('community')
   const tap = async (label) => {
     ;[...lab.querySelectorAll('button')].find((b) => b.textContent === label).click()

@@ -157,3 +157,19 @@ test('every published round 01 sequence is unique, valid and reproducible', () =
     assert.equal(replayRound(item.code).at(-1) === 'Count receipt', item.count, item.code)
   }
 })
+import { verify } from './verify.mjs'
+test('alternate mapping, novel order, input rejection and no raw identifiers in report', () => {
+  const x = load('sample.json')
+  const mapping = Object.fromEntries(Object.keys(x.events[0]).map((k) => [k, 'alias_' + k]))
+  x.order.transfer = 'NEW-28471'
+  x.events = x.events.map((r) =>
+    Object.fromEntries(Object.entries({ ...r, transfer: x.order.transfer }).map(([k, v]) => [mapping[k], v])),
+  )
+  x.mapping = mapping
+  assert.equal(verify(x).decision, 'MATCH')
+  assert.ok(!JSON.stringify(verify(x)).includes('NEW-28471'))
+  x.events[3].alias_source = 'station'
+  assert.throws(() => verify(x))
+  assert.equal(verify({ ...x, events: [] }).decision, 'REVIEW')
+  assert.throws(() => verify({ ...x, events: Array(501).fill({}) }))
+})

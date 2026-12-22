@@ -302,3 +302,4 @@ export function mountPlans(node, props) {
   return () => root.unmount()
 }
 export {community} from './community.jsx'
+export {handoff} from './handoff.jsx'

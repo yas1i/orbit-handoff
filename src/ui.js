@@ -86,6 +86,7 @@ let unmount
 $('erase').onclick = () => {
   if (!window.confirm('Clear current input, results and any earlier saved run history for this app?')) return
   historyLog = []
+  OrbitReact.handoff(download)
   OrbitReact.community('#community')
   openCase(current)
   try {
@@ -610,10 +611,16 @@ function isRound() {
   return location.hash === '#community' || location.hash.startsWith('#round1-')
 }
 window.addEventListener('hashchange', () => {
-  if (/^#[1-7]$/.test(location.hash)) route()
-  else if (isRound()) showRound()
+  if (/^#[1-7]$/.test(location.hash)) {
+    route()
+    $('intro').scrollIntoView?.()
+  } else if (isRound()) showRound()
 })
-if (isRound() || location.hash === '#research') {
+OrbitReact.handoff(download)
+if (!location.hash || location.hash === '#verify') {
+  openCase(0, true)
+  OrbitReact.community('#community')
+} else if (isRound() || location.hash === '#research') {
   openCase(0, true)
   if (isRound()) showRound()
   else {
@@ -622,5 +629,6 @@ if (isRound() || location.hash === '#research') {
   }
 } else {
   route()
+  $('intro').scrollIntoView?.()
   OrbitReact.community('#community')
 }

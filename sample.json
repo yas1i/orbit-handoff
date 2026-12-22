@@ -1,0 +1,9 @@
+{
+ "order":{"transfer":"T82","lot":"L4","bay":"B9","start":0,"end":60},
+ "events":[
+  {"id":"1","transfer":"T82","source":"fleet","status":"delivered","lot":"L4","bay":"B9","time":10},
+  {"id":"2","transfer":"T82","source":"station","status":"scan","lot":"L4","bay":"B9","time":15},
+  {"id":"3","transfer":"T82","source":"qa","status":"pass","lot":"L4","bay":"B9","time":20},
+  {"id":"4","transfer":"T82","source":"qa","status":"release","lot":"L4","bay":"B9","time":25}
+ ]
+}

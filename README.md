@@ -1,6 +1,14 @@
-# WAJD Orbit Handoff
+# WAJD Orbit · Verified handoff
 
-**WAJD Orbit · Licensed under MIT**
+**Did the right lot reach the right line, with clearance to count it?**
+
+[Run the handoff verifier](https://yas1i.github.io/orbit-handoff/#verify) · [Reproduce the test](https://github.com/yas1i/orbit-handoff/blob/main/HANDOFF.md) · [Contribute a blind case](https://github.com/yas1i/orbit-handoff/issues/3)
+
+For automation integrators repeating acceptance tests after a software change. Compare one order with a fleet report, station scan and QA release. Try a wrong lot, remove the release, retry an event or supply your own fictional export. The result explains why the records agree or need review.
+
+**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. Independent testing and customer time savings remain unverified. The older seven exercises and papers are background material.
+
+**Public and commercial scope.** WAJD AI Ltd maintains this MIT-licensed verifier, examples and tests. Anyone can reuse them under the licence. Our proposed paid service covers site-specific mapping, witnessed acceptance and repeat testing. Planned private deployment management, customer-specific integrations and managed evidence storage would be developed separately. No exclusive rights over the public checker or community submissions are assumed.
 
 ## [Join the Orbit Community Lab](https://yas1i.github.io/orbit-handoff/#community)
 
@@ -21,6 +29,8 @@ The six starting tests are project examples. External reproduction is open. Use 
 [Research library · 4 Zenodo papers](#research-behind-the-questions)
 
 **[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
+
+## Background exercises
 
 | Case | Task | Success condition |
 |---|---|---|
@@ -130,10 +140,10 @@ node --test test.mjs
 
 The first command checks the [reference](reference.json). The second uses [alternative field names](vendor-example.json) and a [mapping](mapping.json) from canonical to alternative keys. Keep all ten rows in arrival order. Times are synthetic milliseconds. Each record carries id, asset, batch, location, time, status and quality. A pass requires exact agreement with this fixture and one confirmation. Exit codes are 0 for pass, 1 for mismatch and 2 for malformed input.
 
-The game asks a binary question. The checker also distinguishes a duplicate, a bad lot, a stale event, bad quality and a blocked confirmation. This is a fixed public example. It cannot demonstrate compatibility with a real machine. For different scenarios, propose expected outcomes in an issue. Do not tune the reference to hide a disagreement.
+The game asks a binary question. The checker also distinguishes a duplicate, a bad lot, a stale event, bad quality and a blocked confirmation. This legacy exercise is a fixed public example. WH-1 above accepts new sequences. It cannot demonstrate compatibility with a real machine. For different scenarios, propose expected outcomes in an issue. Do not tune the reference to hide a disagreement.
 
 ## Who runs this?
 
-WAJD AI Ltd maintains this experiment and is exploring commercial products for industrial integration. This starter is MIT licensed. No paid subscription needed. Contributions are voluntary. We have no sponsor, prizes or verified vendor results to announce. See [how to participate](CONTRIBUTING.md).
+This starter is MIT licensed. No paid subscription needed. Contributions are voluntary. We have no sponsor, prizes or verified vendor results to announce. See [how to participate](CONTRIBUTING.md).
 
 Use fictional events only. Never post customer traces, credentials, actual site layouts, personnel data or firmware. No equipment commands. The exercise grants no production or safety approval.

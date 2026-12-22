@@ -12,9 +12,17 @@ tags:
   - industrial-automation
   - interoperability
 ---
-# WAJD Orbit Handoff · Seven industrial challenges
+# WAJD Orbit · Verified handoff
 
-**WAJD Orbit · Licensed under MIT**
+**Did the right lot reach the right line, with clearance to count it?**
+
+[Run the handoff verifier](https://yas1i.github.io/orbit-handoff/#verify) · [Reproduce the test](https://github.com/yas1i/orbit-handoff/blob/main/HANDOFF.md) · [Contribute a blind case](https://github.com/yas1i/orbit-handoff/issues/3)
+
+For automation integrators repeating acceptance tests after a software change. Compare one order with a fleet report, station scan and QA release. Try a wrong lot, remove the release, retry an event or supply your own fictional export. The result explains why the records agree or need review.
+
+**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. Independent testing and customer time savings remain unverified. The older seven exercises and papers are background material.
+
+**Public and commercial scope.** WAJD AI Ltd maintains this MIT-licensed verifier, examples and tests. Anyone can reuse them under the licence. Our proposed paid service covers site-specific mapping, witnessed acceptance and repeat testing. Planned private deployment management, customer-specific integrations and managed evidence storage would be developed separately. No exclusive rights over the public checker or community submissions are assumed.
 
 ## [Join the Orbit Community Lab](https://yas1i.github.io/orbit-handoff/#community)
 
@@ -88,4 +96,4 @@ This paper uses mathematical modelling and simulation to study how untrusted ins
 
 [Share a counterexample or propose a replication](https://github.com/yas1i/orbit-handoff/discussions/5). Use fictional data and identify the claim you tested.
 
-WAJD AI Ltd maintains this voluntary MIT-licensed experiment and is exploring commercial integration products. The exercises use synthetic inputs, local scoring and no machine controls. Results stay in page memory for up to 30 attempts. Use Clear data to remove previous saved history on this origin. Export results before closing. Never submit private plant records. A fixed example cannot demonstrate general compatibility, safety or regulatory compliance.
+WAJD AI Ltd maintains this voluntary MIT-licensed experiment. The exercises use synthetic inputs, local scoring and no machine controls. Results stay in page memory for up to 30 attempts. Use Clear data to remove previous saved history on this origin. Export results before closing. Never submit private plant records. A fixed example cannot demonstrate general compatibility, safety or regulatory compliance.
