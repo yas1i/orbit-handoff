@@ -1,17 +1,437 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The last tote · Orbit Handoff</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:930px;padding:3vw 5vw;font:17px/1.45 system-ui;background:#11252b;color:#f8f6ee}header,nav,section{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,small,summary{font:600 13px/1.5 monospace;letter-spacing:.08em;color:#9ae1cf}header{border-bottom:1px solid #497079;padding-bottom:14px}a{color:#abefdb}h1{font-size:clamp(38px,6.5vw,68px);letter-spacing:-.055em;line-height:1.04;margin:.48em 0 .24em}p{margin:10px 0 17px;max-width:64ch}article{background:#f4f1e7;color:#12343a;padding:clamp(16px,3vw,30px);border-radius:12px;margin:20px 0}article small,summary{color:#156255}h2{letter-spacing:-.035em;font-size:clamp(24px,4vw,38px);margin:12px 0}button{border:1px solid #2d565b;background:transparent;color:#153b41;font:600 16px system-ui;border-radius:6px;padding:13px;cursor:pointer;flex:1}button:first-child{background:#104e49;color:white}button:hover,button:focus-visible{background:#ffcc6a;color:#11252b}button:disabled{opacity:.55;cursor:default}#marks{display:flex;gap:4px;margin:12px 0}i{height:6px;background:#ccd6d0;flex:1}.yes{background:#007763}.no{background:#b24a20}#detail{font:16px/1.8 monospace}#answer{border-left:4px solid #cc8129;padding-left:12px}#next{width:100%;background:#153b41;color:white}footer{color:#acc5c6;font-size:14px;margin:18px 0}summary{cursor:pointer}details{margin-top:18px}svg{width:100%;display:block}#cart{transition:transform .5s ease}@media(prefers-reduced-motion:reduce){#cart{transition:none}}
-</style>
-<header>WAJD / ORBIT <a href="https://github.com/yas1i/orbit-handoff">HANDOFF 01 ↗</a></header>
-<h1>The last tote.</h1><p>One tote. Ten messages. You’re on the receiving end of a factory line. When would you count the delivery?</p>
-<svg viewBox="0 0 640 84" aria-label="Robot route from day store to line-side" role="img"><path d="M48 31H590" stroke="#7bb3ac" stroke-width="3" stroke-dasharray="7 6"/><g fill="#abefdb"><circle cx="48" cy="31" r="6"/><circle cx="590" cy="31" r="6"/><text x="0" y="77" font-size="18">Day store</text><text x="640" y="77" text-anchor="end" font-size="18">Line-side</text></g><g id="cart"><rect x="30" y="4" width="36" height="24" rx="3" fill="#e2ae62"/><rect x="21" y="25" width="54" height="15" rx="5" fill="#ffce74"/><path d="M28 43h12m16 0h12" stroke="#9fe4cb" stroke-width="6"/></g></svg>
-<article><section><small id="count"></small><small>EXPECTED LOT · BTL-041</small></section><div id="marks"></div>
-<div aria-live="polite"><h2 id="event"></h2><p id="detail"></p><p id="answer" hidden></p></div>
-<nav id="choice"><button>Wait</button><button>Count this delivery</button></nav><button id="next" hidden>Next message →</button>
-<details open><summary>THE RULES</summary><p>Count once, on a fresh, good confirmation for the expected lot after arrival. Ignore duplicate IDs and old messages. A hold requires inspection before a fresh confirmation. In this game, a valid inspection clears the hold.</p></details></article>
-<a href="https://github.com/yas1i/orbit-handoff/issues/1">What would you change on a real line? Join the discussion ↗</a>
-<footer>Fictional training exercise. No equipment connection, uploads or score collection. Inspection alone may never authorise a real release. Follow site procedures.</footer>
-<script>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"
+    />
+    <title>Orbit · Industrial challenges</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #162e36;
+        --green: #006851;
+        --mint: #a4ebcf;
+        --line: #d5dfde;
+        --smoke: #4a6569;
+        margin: 0;
+        background: #f3f5f2;
+        color: var(--ink);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      footer,
+      nav,
+      .flex,
+      .tools,
+      .grid,
+      .stats,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding: 15px 4%;
+        color: white;
+        background: #102730;
+      }
+      header strong {
+        font-size: 19px;
+        letter-spacing: 0.09em;
+      }
+      header a {
+        color: var(--mint);
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+        border-radius: 6px;
+        border: 1px solid #b5c7c7;
+        padding: 10px 14px;
+        background: white;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover,
+      button:focus-visible,
+      select:focus-visible {
+        border-color: #008567;
+        box-shadow: 0 0 0 2px #67dfb48a;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .primary {
+        background: var(--green);
+        color: white;
+        border-color: transparent;
+      }
+      main {
+        max-width: 1390px;
+        margin: auto;
+        padding: 26px 4%;
+      }
+      aside {
+        width: 254px;
+        flex: none;
+      }
+      aside button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+        border-color: transparent;
+        background: transparent;
+        padding: 14px 9px;
+      }
+      aside span {
+        font: 13px monospace;
+        color: #567572;
+      }
+      aside button.active {
+        background: #d5ebe3;
+        color: #064c40;
+      }
+      aside b {
+        margin-left: auto;
+        color: var(--green);
+      }
+      .grid {
+        gap: 32px;
+        align-items: flex-start;
+        flex-wrap: nowrap;
+      }
+      article {
+        flex: 1;
+        min-width: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+        margin: 9px 0;
+      }
+      h1 {
+        font-size: clamp(33px, 4.3vw, 54px);
+      }
+      h2 {
+        font-size: clamp(22px, 3vw, 32px);
+      }
+      h3 {
+        font-size: 20px;
+      }
+      small,
+      .tag {
+        font:
+          600 12px/1.45 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--green);
+      }
+      .tag {
+        display: inline-block;
+        border: 1px solid #416169;
+        border-radius: 4px;
+        padding: 4px 8px;
+        color: var(--mint);
+      }
+      p {
+        margin: 9px 0 16px;
+        max-width: 76ch;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: white;
+        padding: clamp(15px, 2vw, 24px);
+        border-radius: 10px;
+        margin: 14px 0;
+      }
+      .stage {
+        background: #132f38;
+        color: #f4f9f6;
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin: 13px 0;
+        overflow: hidden;
+      }
+      .stage small {
+        color: var(--mint);
+      }
+      .stage strong,
+      .stats strong {
+        display: block;
+        font-size: clamp(20px, 2.5vw, 29px);
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+      }
+      .stage svg {
+        display: block;
+        width: 100%;
+        max-height: 205px;
+        margin: auto;
+      }
+      .stage text {
+        font: 600 17px monospace;
+        fill: #d1e5df;
+      }
+      .stats > div {
+        flex: 1;
+        min-width: 95px;
+      }
+      .stats {
+        gap: 18px;
+      }
+      .rule,
+      footer,
+      .muted {
+        color: var(--smoke);
+        font-size: 14px;
+      }
+      .rule {
+        border-left: 3px solid #94baad;
+        padding-left: 13px;
+        margin: 15px 0;
+      }
+      .notice {
+        padding: 13px 16px;
+        border-radius: 7px;
+        background: #dff4e9;
+        color: #124739;
+        margin: 14px 0;
+      }
+      .warn {
+        background: #fff0d2;
+        color: #714617;
+      }
+      details {
+        margin: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .track {
+        display: flex;
+        gap: 4px;
+        margin: 15px 0;
+      }
+      .track i {
+        height: 5px;
+        flex: 1;
+        background: #dae3e3;
+        border-radius: 2px;
+      }
+      .track .ok {
+        background: #118260;
+      }
+      .track .miss {
+        background: #d97b27;
+      }
+      .tools {
+        margin: 16px 0;
+      }
+      .tools button {
+        flex: auto;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .mapping {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      }
+      textarea {
+        width: 100%;
+        font: 13px/1.4 monospace;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 12px;
+        color: var(--smoke);
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 310px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 27px;
+        padding: 16px 0;
+      }
+      .intro {
+        margin-bottom: 18px;
+      }
+      .counter {
+        padding: 14px 0;
+        border-block: 1px solid var(--line);
+        margin: 10px 0 18px;
+      }
+      .counter button {
+        font-size: 13px;
+      }
+      .counter p {
+        margin: 5px 0;
+      }
+      .success {
+        font-weight: 700;
+        color: #006851;
+      }
+      .mono {
+        font: 14px monospace;
+      }
+      input[type='range'] {
+        accent-color: #00785f;
+        width: 100%;
+        padding: 0;
+      }
+      .secondary {
+        background: #f3f6f4;
+      }
+      .tools button:last-child {
+        background: #13353e;
+        color: white;
+      }
+      .compact {
+        font-size: 13px;
+        padding: 7px 11px;
+      }
+      #mobile {
+        display: none;
+      }
+      @media (max-width: 850px) {
+        aside {
+          display: none;
+        }
+        #mobile {
+          display: block;
+          width: 100%;
+          margin-bottom: 20px;
+          font-weight: 600;
+        }
+        .grid {
+          display: block;
+        }
+        main {
+          padding-top: 14px;
+        }
+        .stage {
+          padding: 14px;
+        }
+        .stats {
+          gap: 10px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        header {
+          font-size: 13px;
+        }
+        header strong {
+          font-size: 16px;
+        }
+        .tools button {
+          padding: 10px;
+        }
+        .panel {
+          margin: 10px 0;
+        }
+        .stage text {
+          font-size: 21px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="flex"><strong>◉ ORBIT</strong><span class="tag">Industrial challenges</span></div>
+      <nav>
+        <a href="https://github.com/yas1i/orbit-handoff" target="_blank" rel="noopener">Source ↗</a> &nbsp;
+        <a href="https://github.com/yas1i/orbit-handoff/discussions/5" target="_blank" rel="noopener"
+          >Community ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <select id="mobile" aria-label="Choose a challenge"></select>
+      <div class="grid">
+        <aside>
+          <small>Challenge library</small>
+          <div id="library"></div>
+          <div class="counter">
+            <strong id="count"></strong>
+            <p class="muted">Saved in this browser when available.</p>
+            <button id="save">Export all results</button>
+          </div>
+          <p class="muted">Try a case, then ask a colleague to reproduce it independently.</p>
+        </aside>
+        <article>
+          <div id="intro"></div>
+          <section id="work" aria-live="polite"></section>
+          <div class="row">
+            <button id="export" class="compact">Export results</button
+            ><button id="advance" class="compact">Next challenge →</button>
+          </div>
+          <details id="history">
+            <summary>Run history</summary>
+            <div id="runs"></div>
+          </details>
+        </article>
+      </div>
+      <footer>
+        WAJD · Fictional scenarios only. No machine control or safety approval.
+        <a href="https://github.com/yas1i/orbit-handoff/issues/new/choose" target="_blank" rel="noopener"
+          >Share a synthetic case ↗</a
+        >
+      </footer>
+    </main>
+    <script>
+      'use strict';
 const rows=[
   {
     "id": "e1",
@@ -105,31 +525,1054 @@ const rows=[
   }
 ]
 ;
-const reasons=['The tote was picked up. It hasn’t arrived.','Arrival tells us where the robot is. We still need receipt confirmation.','Same event ID as the previous arrival. A retry is not another delivery.','The confirmation names a different lot.','The clock reads 2000 ms, earlier than the accepted arrival at 2200 ms.','The signal quality is bad.','A quality hold is now active.','The confirmation looks clean, but the hold is still active.','Inspection clears this fictional hold. We still need a fresh confirmation.','Correct lot, fresh confirmation, good signal and the hold is clear. Count once.']
-const get=id=>document.getElementById(id)
-let i=0,marks=[]
-function draw(){
-const r=rows[i]
-get('count').textContent='MESSAGE '+(i+1)+' / 10'
-get('event').textContent=r.status.toUpperCase()+' · '+r.batch
-get('detail').textContent=[r.id,r.asset,r.location,r.time+' ms',r.quality+' signal'].join(' / ')
-get('cart').style.transform='translateX('+(i?542:0)+'px)'
-get('answer').hidden=get('next').hidden=true
-get('choice').style.display='flex'
-progress()
+const vendor=[
+  {
+    "eventId": "e1",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "DS-01",
+    "clockMs": 1000,
+    "state": "picked",
+    "validity": "good"
+  },
+  {
+    "eventId": "e2",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2200,
+    "state": "arrived",
+    "validity": "good"
+  },
+  {
+    "eventId": "e2",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2200,
+    "state": "arrived",
+    "validity": "good"
+  },
+  {
+    "eventId": "e3",
+    "unitName": "robot-7",
+    "lot": "WRONG",
+    "bay": "LS-01",
+    "clockMs": 2400,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e4",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2000,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e5",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2600,
+    "state": "confirmed",
+    "validity": "bad"
+  },
+  {
+    "eventId": "e6",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 2800,
+    "state": "hold",
+    "validity": "good"
+  },
+  {
+    "eventId": "e7",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3000,
+    "state": "confirmed",
+    "validity": "good"
+  },
+  {
+    "eventId": "e8",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3200,
+    "state": "inspected",
+    "validity": "good"
+  },
+  {
+    "eventId": "e9",
+    "unitName": "robot-7",
+    "lot": "BTL-041",
+    "bay": "LS-01",
+    "clockMs": 3400,
+    "state": "confirmed",
+    "validity": "good"
+  }
+]
+;
+const keys = ['id', 'asset', 'batch', 'location', 'time', 'status', 'quality']
+const example = [
+  ['e1', 'robot-7', 'BTL-041', 'DS-01', 1000, 'picked', 'good'],
+  ['e2', 'robot-7', 'BTL-041', 'LS-01', 2200, 'arrived', 'good'],
+  ['e2', 'robot-7', 'BTL-041', 'LS-01', 2200, 'arrived', 'good'],
+  ['e3', 'robot-7', 'WRONG', 'LS-01', 2400, 'confirmed', 'good'],
+  ['e4', 'robot-7', 'BTL-041', 'LS-01', 2000, 'confirmed', 'good'],
+  ['e5', 'robot-7', 'BTL-041', 'LS-01', 2600, 'confirmed', 'bad'],
+  ['e6', 'robot-7', 'BTL-041', 'LS-01', 2800, 'hold', 'good'],
+  ['e7', 'robot-7', 'BTL-041', 'LS-01', 3000, 'confirmed', 'good'],
+  ['e8', 'robot-7', 'BTL-041', 'LS-01', 3200, 'inspected', 'good'],
+  ['e9', 'robot-7', 'BTL-041', 'LS-01', 3400, 'confirmed', 'good'],
+].map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i]])))
+function score(records, mapping = Object.fromEntries(keys.map((k) => [k, k]))) {
+  if (!Array.isArray(records) || records.length !== 10)
+    throw Error('Provide the ten synthetic event objects in replay order.')
+  const fields = keys.map((k) => mapping[k])
+  if (
+    new Set(fields).size !== keys.length ||
+    fields.some((k) => typeof k !== 'string' || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(k))
+  )
+    throw Error('Choose seven distinct field names.')
+  const expected = [
+    'accepted',
+    'accepted',
+    'duplicate',
+    'batch',
+    'late',
+    'quality',
+    'held',
+    'blocked',
+    'inspected',
+    'confirmed',
+  ]
+  let stage = 0,
+    stamp = -1,
+    confirmed = 0
+  const seen = new Set()
+  const checks = records.map((record, i) => {
+    if (
+      !record ||
+      typeof record !== 'object' ||
+      Array.isArray(record) ||
+      Object.keys(record).length !== 7 ||
+      fields.some((k) => !Object.hasOwn(record, k))
+    )
+      throw Error('Each event needs exactly the seven mapped fields.')
+    const [id, asset, batch, location, time, status, quality] = fields.map((k) => record[k])
+    let result = 'invalid'
+    if (
+      typeof id === 'string' &&
+      id.length &&
+      asset === 'robot-7' &&
+      Number.isSafeInteger(time) &&
+      time >= 0 &&
+      location === (i ? 'LS-01' : 'DS-01')
+    ) {
+      if (seen.has(id)) result = 'duplicate'
+      else if (batch !== 'BTL-041') result = 'batch'
+      else if (time <= stamp) result = 'late'
+      else if (quality !== 'good') result = 'quality'
+      else if (stage === 3 && status === 'confirmed') result = 'blocked'
+      else if (['picked', 'arrived', 'hold', 'inspected', 'confirmed'][stage] === status) {
+        result = ['accepted', 'accepted', 'held', 'inspected', 'confirmed'][stage++]
+        if (result === 'confirmed') confirmed++
+        stamp = time
+        seen.add(id)
+      }
+    }
+    const exact = keys.every((key, j) => record[fields[j]] === example[i][key])
+    return { row: i + 1, expected: expected[i], result, match: result === expected[i] && exact }
+  })
+  return {
+    version: 'Orbit handoff 1',
+    checks,
+    confirmed,
+    passed: checks.every((c) => c.match) && confirmed === 1,
+  }
 }
-function progress(){get('marks').innerHTML=rows.map((r,n)=>'<i class="'+(n<marks.length?(marks[n]?'yes':'no'):'')+'"></i>').join('')}
-function vote(count){
-if(marks.length!==i)return
-const ok=count===(i===9);marks.push(ok);progress()
-get('choice').style.display='none'
-get('answer').hidden=get('next').hidden=false
-get('answer').textContent=(ok?'Correct. ':i===9?'Count this one. ':'Wait. ')+reasons[i]+(i===9?' You matched '+marks.filter(Boolean).length+' of 10 decisions. Which rule would you challenge?':'')
-get('next').textContent=i===9?'Play again':'Next message →'
-get('next').focus({preventScroll:true})
+
+const lots = [
+  ['BTL-041', 'A01', 120, 108, 12, 0, '12 units issued to line 3. The ERP issue is still pending.'],
+  ['BTL-042', 'A02', 80, 72, 0, 8, 'Eight units with this lot ID were scanned in overflow O7.'],
+  ['CAP-017', 'B01', 90, 86, 0, 0, 'Two independent counts agree. No signed issue or transfer.'],
+  ['CAP-018', 'B02', 64, 64, 0, 0, 'Sixteen cartons of four. Both scans agree.'],
+  ['FIL-005', 'B03', 96, 96, 0, 0, 'All 96 are present. Twelve are on quality hold and still owned.'],
+  ['FIL-006', 'B04', 48, 50, 0, 0, 'Two extra units were scanned. Their origin is unknown.'],
+]
+function reconcile([lot, bin, erp, seen, pending, overflow]) {
+  const gap = seen + overflow + pending - erp
+  return {
+    lot,
+    bin,
+    gap,
+    decision: gap ? 'Investigate' : pending ? 'Verify issue' : overflow ? 'Verify transfer' : 'Balanced',
+  }
 }
-get('choice').children[0].onclick=()=>vote(false)
-get('choice').children[1].onclick=()=>vote(true)
-get('next').onclick=()=>{if(++i===10){i=0;marks=[]}draw();get('choice').children[0].focus({preventScroll:true})}
-draw()
-</script></html>
+const inspections = [
+  ['P101', 'pass', 'pass', 'P101', 96, 98],
+  ['P102', 'pass', 'reject', 'P102', 99, 98],
+  ['P103', 'reject', 'reject', 'P103', 97, 99],
+  ['P104', 'pass', 'pass', 'P103', 99, 97],
+  ['P105', 'reject', 'pass', 'P105', 88, 95],
+  ['P106', 'pass', 'pass', 'P106', 95, 95],
+  ['P107', 'pass', 'offline', 'P107', 99, 0],
+]
+function inspect([unit, a, b, other, ca, cb]) {
+  if (unit !== other) return ['Review', 'The second camera saw a different serial number.']
+  if (!['pass', 'reject'].includes(a) || !['pass', 'reject'].includes(b))
+    return ['Review', 'One camera did not provide a valid decision.']
+  if (Math.min(ca, cb) < 95) return ['Review', 'At least one confidence reading is below 95%.']
+  if (a !== b) return ['Review', 'Both images are eligible but the decisions conflict.']
+  return a === 'pass'
+    ? ['Accept', 'Both cameras passed the same unit.']
+    : ['Reject', 'Both cameras rejected the same unit.']
+}
+const signals = [
+  [0, 1, 100, 'good'],
+  [2, 2, 104, 'good'],
+  [4, 2, 104, 'good'],
+  [8, null, null, 'silent'],
+  [9, 5, 118, 'good'],
+  [10, 4, 116, 'good'],
+  [11, 6, 120, 'bad'],
+  [12, 7, 122, 'good'],
+  [14, 8, 126, 'good'],
+  [16, 9, 3, 'good'],
+  [18, 10, 6, 'good'],
+]
+function monitor(rows) {
+  let seq = 0,
+    last = -Infinity,
+    counter = null,
+    recovering = false
+  return rows.map(([t, id, value, q]) => {
+    let reason = '',
+      state = 'Healthy'
+    if (t - last > 5 && seq) {
+      recovering = true
+      state = 'Stale'
+      reason = 'No fresh good update for more than five seconds.'
+    }
+    if (id === null) return [state, reason, seq, counter]
+    if (id <= seq) return ['Ignore', 'A replay or late message cannot advance the watermark.', seq, counter]
+    const gap = seq > 0 && id !== seq + 1
+    seq = id
+    if (q !== 'good') {
+      recovering = true
+      return ['Uncertain', 'Bad signal. Keep the last good counter and restart recovery.', seq, counter]
+    }
+    const reset = counter !== null && value < counter
+    if (gap || reset || recovering) {
+      state = 'Recovering'
+      reason = reset
+        ? 'The counter dropped. Start a new baseline.'
+        : gap
+          ? 'Missing sequence numbers. Preserve the gap.'
+          : 'First good sample after interruption. Wait for a contiguous second reading.'
+      recovering = false
+    }
+    last = t
+    counter = value
+    return [state, reason || 'Fresh, good and in order.', seq, counter]
+  })
+}
+// One exclusive shared aisle. Jobs are released at the start of each tick.
+const jobs = [
+  ['A1', 0, 3, 6],
+  ['B1', 0, 2, 2],
+  ['A2', 3, 2, 12],
+  ['B2', 4, 3, 10],
+  ['B3', 9, 2, 15],
+]
+function fleet(actions) {
+  let waiting = [],
+    active = null,
+    log = [],
+    done = 0,
+    late = 0,
+    denied = 0
+  for (let t = 0; t < actions.length; t++) {
+    const action = actions[t]
+    waiting.push(...jobs.filter((j) => j[1] === t))
+    const blocked = t === 5 || t === 6
+    let message = 'Waited'
+    if (action !== 'Wait') {
+      const k = waiting.findIndex((j) => j[0][0] === action)
+      if (active || blocked || k < 0 || action === 'Both') {
+        denied++
+        message =
+          'Denied · ' +
+          (blocked
+            ? 'closed aisle'
+            : active
+              ? 'occupied'
+              : action === 'Both'
+                ? 'conflicting requests'
+                : 'empty queue')
+      } else {
+        const [id, , duration, due] = waiting.splice(k, 1)[0]
+        active = { id, remaining: duration, due }
+        message = 'Reserved for ' + id
+      }
+    }
+    if (active && !blocked && --active.remaining === 0) {
+      done++
+      late += Math.max(0, t + 1 - active.due)
+      message += ' · ' + active.id + ' exited at ' + (t + 1)
+      active = null
+    }
+    log.push([t, action, message])
+  }
+  const tick = actions.length
+  waiting.push(...jobs.filter((j) => j[1] === tick))
+  return {
+    tick,
+    active,
+    waiting,
+    log,
+    done,
+    late,
+    denied,
+    blocked: tick === 5 || tick === 6,
+    finished: done === jobs.length || tick >= 20,
+  }
+}
+function shift({ robots, buffer, rate, service }) {
+  let queue = 0,
+    packed = 0,
+    reject = 0,
+    starved = 0,
+    down = 0,
+    kwh = 0,
+    raw = 600,
+    history = []
+  for (let t = 0; t < 480; t++) {
+    let incoming = 0
+    for (let r = 0; r < robots; r++)
+      if ((t + (12 * r) / robots) % 12 === 0 && !(t >= 120 && t < 150)) {
+        let load = Math.min(10, buffer - queue, raw)
+        queue += load
+        raw -= load
+        incoming += load
+      }
+    const stop = service ? t >= 180 && t < 190 : t >= 255 && t < 315
+    let made = 0,
+      scrap = 0
+    if (stop) down++
+    else {
+      made = Math.min(rate, queue)
+      queue -= made
+      if (made < rate) starved++
+      for (let j = 0; j < made; j++)
+        if ((t * rate + j + 1) % 37 === 0 || (!service && t >= 220 && t < 255 && (j + t) % 4 === 0)) scrap++
+      packed += made - scrap
+      reject += scrap
+    }
+    kwh += (2 + robots * 1.6 + (made ? 4 + rate : 0)) / 60 + incoming * 0.012
+    history.push({
+      minute: t + 1,
+      queue,
+      packed,
+      reject,
+      raw,
+      down,
+      starved,
+      kwh: +kwh.toFixed(2),
+      state: stop ? 'Stopped' : made < rate ? 'Starved' : 'Running',
+    })
+  }
+  return history
+}
+
+const $ = (id) => document.getElementById(id)
+const cases = [
+  [
+    'The Last Tote',
+    'Delivery verification',
+    'A robot reaches the filling line. Ten messages follow one tote. Which message completes the delivery?',
+  ],
+  [
+    'The Missing Batch',
+    'ERP reconciliation',
+    'The stock ledger and the warehouse count disagree. Reconcile six bins before the next material issue.',
+  ],
+  [
+    'The Blind Camera',
+    'Inline quality',
+    'Two cameras inspect each pack. Decide which units can pass, which are rejects and which need a second look.',
+  ],
+  [
+    'The Blocked Aisle',
+    'Fleet coordination',
+    'Rival fleet managers share one crossing. Clear five missions by minute 15 with no late jobs or denied requests.',
+  ],
+  [
+    'The Silent Machine',
+    'Telemetry recovery',
+    'A counter stops reporting. Classify every sample without treating a silent machine as stopped or counting a reset as production.',
+  ],
+  [
+    'The Midnight Shift',
+    'Autonomous production',
+    'Run an eight-hour factory shift. Ship at least 580 good packs using at most 85 kWh. Decide how much automation the line needs.',
+  ],
+  [
+    'The Universal Connector',
+    'Manufacturer replay',
+    'Take a synthetic export in your own field names. Map seven signals and prove that your adapter preserves all ten events and exactly one receipt.',
+  ],
+]
+const rules = [
+  'Count one fresh, good confirmation for BTL-041 after arrival. Ignore repeats and stale timestamps. In this exercise only, inspection clears a hold and a new confirmation is still required.',
+  'ERP includes held stock. Compare counted units plus verified overflow and pending issues against ERP. Investigate unexplained gaps. Otherwise verify any open movement before calling stock balanced.',
+  'Match serial numbers first. Require both cameras online at 95% confidence or higher. Review conflicts and ineligible evidence. Only matching decisions can pass or reject.',
+  'One move advances one minute. Reserve only a free aisle for a waiting fleet. The oldest job of that fleet enters. A reservation lasts until exit. Minutes 5 and 6 freeze travel. Conflicting requests are denied. Wait while a vehicle crosses.',
+  'Ignore replayed or older sequence IDs. Over five seconds without fresh good data is stale. Bad quality is uncertain. A gap, reset or first good sample after interruption starts recovery. The next contiguous good sample restores health.',
+]
+const reasons = [
+  'Pickup alone cannot establish receipt.',
+  'The robot arrived. There is no confirmation yet.',
+  'Event e2 was already accepted.',
+  'This confirmation belongs to a different batch.',
+  '2000 ms precedes the accepted arrival at 2200 ms.',
+  'Signal quality is bad.',
+  'A hold now blocks confirmation.',
+  'The hold has not been cleared.',
+  'Inspection clears the fictional hold. A new confirmation is required.',
+  'The lot, quality, order and release state now agree.',
+]
+const escape = (x) => String(x).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const pad = (n) => String(n).padStart(2, '0')
+const table = (headers, data) =>
+  '<div class="scroll"><table><thead><tr>' +
+  headers.map((x) => '<th>' + escape(x) + '</th>').join('') +
+  '</tr></thead><tbody>' +
+  data.map((row) => '<tr>' + row.map((x) => '<td>' + escape(x) + '</td>').join('') + '</tr>').join('') +
+  '</tbody></table></div>'
+const stats = (pairs) =>
+  '<div class="stats">' +
+  pairs
+    .map(([k, v]) => '<div><small>' + escape(k) + '</small><strong>' + escape(v) + '</strong></div>')
+    .join('') +
+  '</div>'
+const plot = (shapes, h = 155) => '<svg viewBox="0 0 600 ' + h + '" aria-hidden="true">' + shapes + '</svg>'
+const btn = (id, label) => '<button id="' + id + '" class="primary">' + label + '</button>'
+let current = 0,
+  answers = [],
+  step = 0,
+  moves = [],
+  historyLog = [],
+  timer,
+  series = [],
+  minute = 0,
+  configuration,
+  recorded = false
+const storageKey = 'orbit.community.runs.v2'
+try {
+  const data = JSON.parse(localStorage.getItem(storageKey))
+  if (Array.isArray(data)) historyLog = data.slice(-30)
+} catch {}
+function download(name, obj) {
+  const a = document.createElement('a')
+  a.download = name + '.json'
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }))
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+}
+function update() {
+  const passed = new Set(historyLog.filter((x) => x.passed).map((x) => x.case))
+  $('library').innerHTML = cases
+    .map(
+      ([name], i) =>
+        '<button data-case="' +
+        i +
+        '" class="' +
+        (i === current ? 'active' : '') +
+        '"><span>' +
+        pad(i + 1) +
+        '</span>' +
+        name +
+        (passed.has(i + 1) ? '<b>✓</b>' : '') +
+        '</button>',
+    )
+    .join('')
+  $('library')
+    .querySelectorAll('button')
+    .forEach((b) => (b.onclick = () => openCase(+b.dataset.case)))
+  $('count').textContent = passed.size + ' of 7 passed'
+  $('runs').innerHTML = historyLog.length
+    ? table(
+        ['Challenge', 'Time', 'Outcome', 'Summary'],
+        [...historyLog]
+          .reverse()
+          .map((x) => [x.name, new Date(x.time).toLocaleString(), x.passed ? 'Pass' : 'Retry', x.summary]),
+      )
+    : '<p>No completed runs yet.</p>'
+  $('export').disabled = $('save').disabled = !historyLog.length
+  $('history').querySelector('summary').textContent =
+    'Run history · ' + historyLog.length + ' attempts · ' + passed.size + '/7 passed'
+}
+function storeRun(passed, summary, evidence) {
+  historyLog.push({
+    version: 2,
+    case: current + 1,
+    name: cases[current][0],
+    time: new Date().toISOString(),
+    passed,
+    summary,
+    evidence,
+  })
+  historyLog = historyLog.slice(-30)
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(historyLog))
+  } catch {}
+  update()
+}
+$('export').onclick = $('save').onclick = () =>
+  download('orbit-results', { synthetic: true, runs: historyLog })
+$('mobile').innerHTML = cases
+  .map(([name], i) => '<option value="' + i + '">' + pad(i + 1) + ' / ' + name + '</option>')
+  .join('')
+$('mobile').onchange = (e) => openCase(+e.target.value)
+$('advance').onclick = () => openCase((current + 1) % 7)
+function openCase(i) {
+  if (location.hash !== '#' + (i + 1)) {
+    try {
+      window.history.replaceState(null, '', '#' + (i + 1))
+    } catch {}
+  }
+  clearInterval(timer)
+  timer = null
+  current = i
+  answers = []
+  step = 0
+  moves = []
+  series = []
+  minute = 0
+  recorded = false
+  $('mobile').value = i
+  $('intro').innerHTML =
+    '<div class="row"><small>Case ' +
+    pad(i + 1) +
+    ' / 07 &nbsp; · &nbsp; ' +
+    cases[i][1] +
+    '</small><button id="restart" class="compact">Restart</button></div><h1>' +
+    cases[i][0] +
+    '</h1><p>' +
+    cases[i][2] +
+    '</p>'
+  $('restart').onclick = () => openCase(i)
+  $('advance').textContent = i === 6 ? 'First challenge ↗' : 'Next challenge →'
+  $('history').open = false
+  update()
+  if (i === 3) traffic()
+  else if (i === 5) night()
+  else if (i === 6) connector()
+  else round()
+}
+const sensors = monitor(signals)
+function question() {
+  if (current === 0) {
+    const r = rows[step],
+      x = step ? 536 : 62
+    return {
+      title: r.status.toUpperCase() + ' · ' + r.batch,
+      options: ['Wait', 'Count delivery'],
+      correct: score(rows).checks[step].result === 'confirmed' ? 'Count delivery' : 'Wait',
+      why: reasons[step],
+      data: r,
+      scene:
+        plot(
+          `<path d="M55 56H545" stroke="#97cbbb" stroke-width="4" stroke-dasharray="10 7"/><g transform="translate(${x},0)"><rect x="-24" y="12" width="48" height="34" rx="3" fill="#e5ab5c"/><path d="M0 12V45" stroke="#ffdf9a" stroke-width="7"/><rect x="-35" y="46" width="70" height="19" rx="6" fill="#ffcb77"/><path d="M-25 69h16m18 0h16" stroke="#8bb0ba" stroke-width="7"/></g><text x="10" y="105">DAY STORE</text><text x="590" y="105" text-anchor="end">LINE-SIDE</text>`,
+          120,
+        ) +
+        stats([
+          ['Event', r.id],
+          ['Vehicle', r.asset],
+          ['Time', r.time + ' ms'],
+          ['Signal', r.quality],
+        ]),
+    }
+  }
+  if (current === 1) {
+    const l = lots[step],
+      r = reconcile(l)
+    return {
+      title: r.lot + ' · Bin ' + r.bin,
+      options: ['Balanced', 'Verify issue', 'Verify transfer', 'Investigate'],
+      correct: r.decision,
+      why:
+        'Adjusted difference = ' +
+        l[3] +
+        ' + ' +
+        l[4] +
+        ' + ' +
+        l[5] +
+        ' − ' +
+        l[2] +
+        ' = ' +
+        r.gap +
+        ' units.',
+      data: l,
+      scene:
+        stats([
+          ['ERP units', l[2]],
+          ['Bin count', l[3]],
+          ['Pending issue', l[4]],
+          ['Overflow', l[5]],
+        ]) +
+        '<p>' +
+        l[6] +
+        '</p>',
+    }
+  }
+  if (current === 2) {
+    const l = inspections[step],
+      [correct, why] = inspect(l)
+    return {
+      title: 'Inspect unit ' + l[0],
+      options: ['Accept', 'Reject', 'Review'],
+      correct,
+      why,
+      data: l,
+      scene:
+        plot(
+          [0, 1]
+            .map(
+              (i) =>
+                `<g transform="translate(${i * 300},0)"><rect x="8" y="4" width="284" height="145" rx="7" fill="#0b222b"/><path d="M28 42V22H48M252 22h20v20M28 110v20h20M252 130h20v-20" stroke="#6b9d9c" stroke-width="2" fill="none"/><text x="60" y="33">CAM ${i + 1} · ${l[i ? 3 : 0]}</text><rect x="57" y="53" width="186" height="38" rx="5" fill="${l[1 + i] === 'pass' ? '#a0dfc7' : '#ffd697'}"/><text x="150" y="78" text-anchor="middle" style="fill:#102730">${l[i + 1].toUpperCase()}</text><text x="150" y="123" text-anchor="middle">${l[4 + i]}%</text></g>`,
+            )
+            .join(''),
+        ) +
+        stats([
+          ['First serial', l[0]],
+          ['Second serial', l[3]],
+        ]),
+    }
+  }
+  const l = signals[step],
+    [correct, why] = sensors[step]
+  const dots = signals
+    .slice(0, step + 1)
+    .filter((r) => r[1] !== null)
+    .map(
+      ([t, id, val, q]) =>
+        `<circle cx="${24 + t * 30}" cy="${120 - val * 0.75}" r="6" fill="${q === 'good' ? '#a3ebd1' : '#ffb351'}"/>`,
+    )
+    .join('')
+  return {
+    title: 'T + ' + l[0] + ' s · ' + l[3],
+    options: ['Healthy', 'Stale', 'Ignore', 'Uncertain', 'Recovering'],
+    correct,
+    why,
+    data: l,
+    scene:
+      plot(
+        '<path stroke="#6a9196" d="M24 9V125H580"/>' +
+          dots +
+          '<text x="24" y="150">0 s</text><text x="525" y="150">18 s</text>',
+      ) +
+      stats([
+        ['Sequence', l[1] ?? '—'],
+        ['Counter', l[2] ?? '—'],
+        ['Previous good', sensors[step - 1]?.[3] ?? '—'],
+      ]),
+  }
+}
+function round() {
+  const n = [rows.length, lots.length, inspections.length, 0, signals.length][current],
+    q = question()
+  $('work').innerHTML =
+    '<div class="panel"><div class="row"><small>Decision ' +
+    (step + 1) +
+    ' / ' +
+    n +
+    '</small><small>' +
+    answers.filter((x) => x.match).length +
+    ' matched</small></div><div class="track">' +
+    Array.from(
+      { length: n },
+      (_, i) => '<i class="' + (i < step ? (answers[i].match ? 'ok' : 'miss') : '') + '"></i>',
+    ).join('') +
+    '</div><h2>' +
+    q.title +
+    '</h2><div class="stage">' +
+    q.scene +
+    '</div><div class="rule">' +
+    rules[current] +
+    '</div><div id="options" class="tools">' +
+    q.options.map((o) => '<button>' + o + '</button>').join('') +
+    '</div><div id="feedback"></div></div><div id="audit"></div>'
+  function audit() {
+    $('audit').innerHTML = answers.length
+      ? '<small>Decision log</small>' +
+        table(
+          ['#', 'Selected', 'Expected', 'Result'],
+          answers.map((a, i) => [i + 1, a.choice, a.correct, a.match ? 'Match' : 'Mismatch']),
+        )
+      : ''
+  }
+  audit()
+  $('options')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          const choice = b.textContent,
+            match = choice === q.correct
+          answers.push({ input: q.data, choice, correct: q.correct, match, reason: q.why })
+          const total = answers.filter((x) => x.match).length,
+            finish = step + 1 === n
+          $('options').innerHTML = ''
+          document.querySelectorAll('.track i')[step].className = match ? 'ok' : 'miss'
+          document.querySelector('.panel .row small:last-child').textContent = total + ' matched'
+          $('feedback').innerHTML =
+            '<div class="notice ' +
+            (match ? '' : 'warn') +
+            '"><strong>' +
+            (match ? 'Matched' : q.correct) +
+            '. </strong>' +
+            q.why +
+            '</div>' +
+            (finish
+              ? '<h3>' +
+                total +
+                ' / ' +
+                n +
+                ' matched · ' +
+                (total === n ? 'Passed' : 'Review and retry') +
+                '</h3>'
+              : '') +
+            btn('next', finish ? 'Run again' : 'Next decision →')
+          if (finish) storeRun(total === n, total + '/' + n + ' matched', answers)
+          $('next').onclick = () => {
+            if (finish) openCase(current)
+            else {
+              step++
+              round()
+            }
+          }
+          $('next').focus({ preventScroll: true })
+          audit()
+        }),
+    )
+}
+function traffic() {
+  const f = fleet(moves),
+    passed = f.done === 5 && f.late === 0 && f.denied === 0 && f.tick <= 15
+  const summary =
+    f.done + '/5 complete · ' + f.tick + ' min · ' + f.late + ' min late · ' + f.denied + ' denied'
+  const p = f.active,
+    x = p ? 60 + (1 - p.remaining / jobs.find((j) => j[0] === p.id)[2]) * 480 : 0
+  const lane = plot(
+    `<rect x="34" y="30" width="532" height="70" rx="8" fill="#091e27"/><path d="M50 65H550" stroke="#769292" stroke-dasharray="14 10" stroke-width="3"/><rect x="265" y="10" width="70" height="105" fill="${f.blocked ? '#ee9753' : '#458476'}" opacity=".72"/>${p ? `<g transform="translate(${p.id[0] === 'A' ? x : 600 - x},65)"><rect x="-30" y="-21" width="60" height="42" rx="7" fill="#fece7e"/><text y="6" text-anchor="middle" style="fill:#112730">${p.id}</text></g>` : ''}<text x="34" y="142">A →</text><text x="300" y="142" text-anchor="middle">${f.blocked ? 'CLOSED' : p ? p.remaining + ' MIN LEFT' : 'OPEN'}</text><text x="566" y="142" text-anchor="end">← B</text>`,
+  )
+  $('work').innerHTML =
+    '<div class="panel"><small>Exclusive reservation · aisle 04</small><div class="stage">' +
+    stats([
+      ['Minute', f.tick],
+      ['Delivered', f.done + '/5'],
+      ['Late', f.late + ' m'],
+      ['Denied', f.denied],
+    ]) +
+    lane +
+    '</div>' +
+    table(
+      ['Job', 'Ready', 'Travel', 'Due', 'Status'],
+      jobs.map(([id, start, d, due]) => [
+        id,
+        start,
+        d,
+        due,
+        start > f.tick
+          ? 'Scheduled'
+          : p?.id === id
+            ? 'Crossing'
+            : f.waiting.some((j) => j[0] === id)
+              ? 'Queued'
+              : 'Complete',
+      ]),
+    ) +
+    '<p class="rule">' +
+    rules[3] +
+    '</p>' +
+    (moves.length
+      ? '<div class="notice ' +
+        (f.log.at(-1)[2].startsWith('Denied') ? 'warn' : '') +
+        '">' +
+        f.log.at(-1)[2] +
+        '</div>'
+      : '') +
+    (f.finished
+      ? '<h2>' +
+        (passed ? 'Passed' : 'Retry dispatch') +
+        '</h2><p>' +
+        summary +
+        '</p>' +
+        btn('again', 'Try again')
+      : '<div class="tools" id="fleet">' +
+        ['A', 'B', 'Both', 'Wait']
+          .map(
+            (k) =>
+              '<button data-action="' +
+              k +
+              '">' +
+              (k === 'Wait' ? 'Wait 1 min' : 'Request ' + k) +
+              '</button>',
+          )
+          .join('') +
+        '</div>') +
+    '</div>' +
+    table(['Minute', 'Request', 'Decision'], f.log.slice().reverse())
+  if (f.finished) {
+    storeRun(passed, summary, f.log)
+    $('again').onclick = () => openCase(3)
+  } else
+    $('fleet')
+      .querySelectorAll('button')
+      .forEach(
+        (b) =>
+          (b.onclick = () => {
+            moves.push(b.dataset.action)
+            traffic()
+          }),
+      )
+}
+function night() {
+  const pick = (id, title, opts) =>
+    '<label>' +
+    title +
+    '<select id="' +
+    id +
+    '">' +
+    opts.map((v) => '<option>' + v + '</option>').join('') +
+    '</select></label>'
+  $('work').innerHTML =
+    '<div class="panel"><div class="flex">' +
+    pick('bots', 'AMRs', [1, 2, 3]) +
+    pick('buf', 'Buffer slots', [10, 30, 60]) +
+    pick('rate', 'Units / min', [1, 2]) +
+    pick('maint', 'Maintenance', ['Reactive', 'Preventive']) +
+    '</div><p class="rule">600 units available. Each AMR brings up to 10 units every 12 minutes. The supply route closes from 02:00 to 02:30. Preventive service takes 10 minutes at 03:00. Otherwise a breakdown starts at 04:15 and lasts an hour.</p><div id="screen"></div><div class="tools">' +
+    btn('play', 'Run shift') +
+    '<button id="jump">Advance 30 min</button><button id="finish">Finish shift</button></div><div id="verdict"></div></div><details><summary>Simulation assumptions</summary><p>Periodic deliveries are staggered. One pack consumes one unit. Every 37th processing slot fails inspection, with extra rejects from minute 220 to 254 without service. Estimates use 2 kW base, 1.6 kW per robot, 4 kW plus the speed setting while processing, and 0.012 kWh per delivered unit. This deterministic scenario does not predict plant performance.</p></details>'
+  function setup() {
+    clearInterval(timer)
+    timer = null
+    minute = 0
+    recorded = false
+    configuration = {
+      robots: +$('bots').value,
+      buffer: +$('buf').value,
+      rate: +$('rate').value,
+      service: $('maint').value === 'Preventive',
+    }
+    series = shift(configuration)
+    $('verdict').innerHTML = ''
+    paint()
+  }
+  function paint() {
+    const r = series[minute - 1] || {
+      raw: 600,
+      packed: 0,
+      queue: 0,
+      reject: 0,
+      kwh: 0,
+      starved: 0,
+      down: 0,
+      state: 'Ready',
+    }
+    const path =
+      'M20 125 ' +
+      series
+        .slice(0, minute)
+        .map((s) => 'L' + (20 + (s.minute * 560) / 480) + ' ' + (125 - (s.packed * 110) / 600))
+        .join(' ')
+    $('screen').innerHTML =
+      '<div class="stage"><div class="row"><strong>' +
+      pad(Math.floor(minute / 60)) +
+      ':' +
+      pad(minute % 60) +
+      '</strong><small>' +
+      r.state +
+      '</small></div>' +
+      plot(
+        '<path d="M20 19H580" stroke="#eac37b" stroke-dasharray="8 7"/><path d="' +
+          path +
+          '" fill="none" stroke="#98eac9" stroke-width="4"/><path d="M20 5V125H580" stroke="#76979c" fill="none"/><text x="24" y="44">580 TARGET</text><text x="20" y="150">00:00</text><text x="528" y="150">08:00</text>',
+      ) +
+      stats([
+        ['Raw', r.raw],
+        ['Buffer', r.queue],
+        ['Good', r.packed],
+        ['Rejects', r.reject],
+        ['kWh', r.kwh],
+      ]) +
+      '</div>' +
+      stats([
+        ['Starved', r.starved + ' min'],
+        ['Downtime', r.down + ' min'],
+        ['Energy limit', '85 kWh'],
+      ])
+    if (minute === 480 && !recorded) {
+      recorded = true
+      clearInterval(timer)
+      timer = null
+      const pass = r.packed >= 580 && r.kwh <= 85,
+        summary = r.packed + ' good · ' + r.kwh + ' kWh'
+      storeRun(pass, summary, { configuration, minutes: series })
+      $('verdict').innerHTML =
+        '<div class="notice ' +
+        (pass ? '' : 'warn') +
+        '"><strong>' +
+        (pass ? 'Passed' : 'Retry') +
+        '</strong> · ' +
+        summary +
+        '. ' +
+        (r.packed < 580 ? 'Check starvation, speed and breakdown losses. ' : '') +
+        (r.kwh > 85 ? 'Try fewer vehicles.' : '') +
+        '</div>' +
+        btn('trace', 'Export minute log')
+      $('trace').onclick = () => download('night-shift', { configuration, series })
+    }
+    $('play').textContent = timer ? 'Pause' : recorded ? 'Run again' : minute ? 'Resume' : 'Run shift'
+    $('jump').disabled = $('finish').disabled = recorded
+  }
+  function advance(n) {
+    minute = Math.min(480, minute + n)
+    paint()
+  }
+  $('play').onclick = () => {
+    if (timer) {
+      clearInterval(timer)
+      timer = null
+    } else {
+      if (recorded) setup()
+      timer = setInterval(() => advance(4), 100)
+    }
+    paint()
+  }
+  $('jump').onclick = () => advance(30)
+  $('finish').onclick = () => advance(480)
+  for (const id of ['bots', 'buf', 'rate', 'maint']) $(id).onchange = setup
+  setup()
+}
+function connector() {
+  $('work').innerHTML =
+    '<div class="panel"><small>01 / Get the contract</small><p>Send the ten synthetic events through your adapter in order. Rename fields only. Keep values, types and timestamps unchanged. Use fictional data, never a plant export.</p><div class="flex"><button id="fixture">Download fixture</button><button id="demo">Try example</button></div><hr><small>02 / Map your JSON</small><p>Choose a JSON array up to 128 KiB or paste it below. Processing stays in this tab.</p><input id="file" type="file" accept=".json" aria-label="Synthetic JSON replay"><textarea id="input" rows="5" aria-label="Event JSON" placeholder="Paste the ten records"></textarea><button id="parse">Read fields</button><div id="mapping" class="mapping"></div><div id="validate" class="tools"></div><div id="report"></div></div><p class="muted">A fixture pass only verifies this example. Share steps, software version, custom code and setup time for independent reproduction. Test results omit your input values.</p><a href="https://github.com/yas1i/orbit-handoff/issues/3" rel="noopener" target="_blank">Join the manufacturer challenge ↗</a>'
+  let mode = 'Custom replay'
+  function clear() {
+    mode = 'Custom replay'
+    for (const id of ['mapping', 'validate', 'report']) $(id).innerHTML = ''
+  }
+  function error(msg) {
+    $('report').innerHTML = '<p class="notice warn">' + escape(msg) + '</p>'
+  }
+  function parse() {
+    const demo = mode === 'Example'
+    clear()
+    mode = demo ? 'Example' : 'Custom replay'
+    if (new Blob([$('input').value]).size > 131072) return error('Reduce the JSON to 128 KiB or less.')
+    let data
+    try {
+      data = JSON.parse($('input').value)
+    } catch {
+      return error('Use valid JSON with double-quoted field names.')
+    }
+    if (!Array.isArray(data) || data.length !== 10) return error('Expected ten records in arrival order.')
+    const fields = Object.keys(data[0] || {})
+    if (fields.length !== 7 || fields.some((k) => !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(k)))
+      return error(
+        'Use seven field names of up to 64 characters starting with a letter. Only letters, numbers, underscores and hyphens are accepted.',
+      )
+    const defaults = ['eventId', 'unitName', 'lot', 'bay', 'clockMs', 'state', 'validity']
+    $('mapping').innerHTML = keys
+      .map(
+        (k, i) =>
+          '<label>' +
+          k +
+          '<select id="field' +
+          i +
+          '"><option value="">Choose field</option>' +
+          fields
+            .map(
+              (f) =>
+                '<option ' +
+                (f === (fields.includes(k) ? k : defaults[i]) ? 'selected' : '') +
+                '>' +
+                f +
+                '</option>',
+            )
+            .join('') +
+          '</select></label>',
+      )
+      .join('')
+    $('validate').innerHTML = btn('check', 'Check all ten events')
+    $('mapping').onchange = () => ($('report').innerHTML = '')
+    $('check').onclick = () => {
+      const mapping = Object.fromEntries(keys.map((k, i) => [k, $('field' + i).value]))
+      try {
+        const result = score(data, mapping),
+          n = result.checks.filter((c) => c.match).length
+        const summary = mode + ' · ' + n + '/10 matched · ' + result.confirmed + ' confirmed'
+        $('report').innerHTML =
+          '<div class="notice ' +
+          (result.passed ? '' : 'warn') +
+          '">' +
+          summary +
+          ' · ' +
+          (result.passed ? 'Fixture passed' : 'Mismatch') +
+          '</div>' +
+          table(
+            ['Row', 'Expected', 'Observed', 'Contract'],
+            result.checks.map((c) => [c.row, c.expected, c.result, c.match ? 'Exact' : 'Mismatch']),
+          ) +
+          '<p>Contract checks compare all seven values, even when the observed decision matches.</p>' +
+          btn('getMap', 'Download mapping')
+        $('getMap').onclick = () => download('mapping', mapping)
+        storeRun(result.passed, summary, { mode, ...result })
+      } catch (e) {
+        error(e.message)
+      }
+    }
+  }
+  $('input').oninput = clear
+  $('parse').onclick = parse
+  $('fixture').onclick = () => download('reference', rows)
+  $('demo').onclick = () => {
+    mode = 'Example'
+    $('input').value = JSON.stringify(vendor, null, 2)
+    parse()
+  }
+  $('file').onchange = async (e) => {
+    clear()
+    $('input').value = ''
+    const f = e.target.files[0]
+    if (!f) return
+    if (f.size > 131072) return error('File too large. Limit 128 KiB.')
+    try {
+      const value = await f.text()
+      if (current !== 6 || $('file') !== e.target) return
+      $('input').value = value
+      parse()
+    } catch {
+      if (current === 6) error('Unable to read the file.')
+    }
+  }
+}
+function route() {
+  openCase(/^#[1-7]$/.test(location.hash) ? Number(location.hash[1]) - 1 : 0)
+}
+window.addEventListener('hashchange', route)
+route()
+
+    </script>
+  </body>
+</html>

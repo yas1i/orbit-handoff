@@ -1,5 +1,21 @@
-# The last tote
-**WAJD Orbit · Community challenge 01**
+# Orbit Handoff
+**[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
+
+| Case | Task | Success condition |
+|---|---|---|
+| [01 The Last Tote](https://yas1i.github.io/orbit-handoff/#1) | Verify receipt | 10 correct decisions |
+| [02 The Missing Batch](https://yas1i.github.io/orbit-handoff/#2) | Explain ERP variances | Reconcile six bins |
+| [03 The Blind Camera](https://yas1i.github.io/orbit-handoff/#3) | Compare two camera records | Resolve seven units |
+| [04 The Blocked Aisle](https://yas1i.github.io/orbit-handoff/#4) | Schedule competing fleets | Five on time, no denials |
+| [05 The Silent Machine](https://yas1i.github.io/orbit-handoff/#5) | Classify data continuity | 11 correct decisions |
+| [06 The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6) | Optimise 480 simulated minutes | At least 580 good units within 85 kWh |
+| [07 The Universal Connector](https://yas1i.github.io/orbit-handoff/#7) | Map synthetic JSON | Ten exact rows, one receipt |
+
+Open index.html locally or use either hosted site. Completed runs are kept in browser storage where allowed, up to 30 attempts. Export JSON to compare approaches. The simulation does not connect to any devices. The camera case compares metadata, not pixels. A passing connector example demonstrates agreement with one published trace only.
+
+Build with node build.mjs after editing src/. Run node --test test.mjs. The optional UI check uses jsdom 26 and node ui-test.cjs. No runtime dependencies. The original single-case page remains available as [original.html](original.html).
+
+## Where this began
 
 A few photos of an old delivery robot started this project. We were trying to get a small ZIP file off its Android screen. The robot could tell us how much charge it had and show us a list of files. What we really wanted to know was whether another system could understand what the robot had done.
 
@@ -22,7 +38,7 @@ Imagine the last tote of the shift is on its way from the day store. The robot a
 | A line, warehouse or lab | Point out one assumption that would fail on your shift. |
 | PLCs, ERP or quality records | Describe the smallest missing signal that changes your answer. |
 | Robotics, Node-RED or simulation | Translate the ten messages into a fictional vendor format and show how to map it back. |
-| Teaching or research | Ask two people to try the same trace. Report only the first disagreement and why. |
+| Commissioning | Compare two adapter setups and document the first discrepancy. |
 | A different language | Translate the rules and one tricky decision. |
 
 **[See the open tasks](https://github.com/yas1i/orbit-handoff/issues) · [Propose your own case](https://github.com/yas1i/orbit-handoff/issues/new/choose)**

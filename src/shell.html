@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"
+    />
+    <title>Orbit · Industrial challenges</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #162e36;
+        --green: #006851;
+        --mint: #a4ebcf;
+        --line: #d5dfde;
+        --smoke: #4a6569;
+        margin: 0;
+        background: #f3f5f2;
+        color: var(--ink);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      footer,
+      nav,
+      .flex,
+      .tools,
+      .grid,
+      .stats,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding: 15px 4%;
+        color: white;
+        background: #102730;
+      }
+      header strong {
+        font-size: 19px;
+        letter-spacing: 0.09em;
+      }
+      header a {
+        color: var(--mint);
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+        border-radius: 6px;
+        border: 1px solid #b5c7c7;
+        padding: 10px 14px;
+        background: white;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover,
+      button:focus-visible,
+      select:focus-visible {
+        border-color: #008567;
+        box-shadow: 0 0 0 2px #67dfb48a;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .primary {
+        background: var(--green);
+        color: white;
+        border-color: transparent;
+      }
+      main {
+        max-width: 1390px;
+        margin: auto;
+        padding: 26px 4%;
+      }
+      aside {
+        width: 254px;
+        flex: none;
+      }
+      aside button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+        border-color: transparent;
+        background: transparent;
+        padding: 14px 9px;
+      }
+      aside span {
+        font: 13px monospace;
+        color: #567572;
+      }
+      aside button.active {
+        background: #d5ebe3;
+        color: #064c40;
+      }
+      aside b {
+        margin-left: auto;
+        color: var(--green);
+      }
+      .grid {
+        gap: 32px;
+        align-items: flex-start;
+        flex-wrap: nowrap;
+      }
+      article {
+        flex: 1;
+        min-width: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+        margin: 9px 0;
+      }
+      h1 {
+        font-size: clamp(33px, 4.3vw, 54px);
+      }
+      h2 {
+        font-size: clamp(22px, 3vw, 32px);
+      }
+      h3 {
+        font-size: 20px;
+      }
+      small,
+      .tag {
+        font:
+          600 12px/1.45 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--green);
+      }
+      .tag {
+        display: inline-block;
+        border: 1px solid #416169;
+        border-radius: 4px;
+        padding: 4px 8px;
+        color: var(--mint);
+      }
+      p {
+        margin: 9px 0 16px;
+        max-width: 76ch;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: white;
+        padding: clamp(15px, 2vw, 24px);
+        border-radius: 10px;
+        margin: 14px 0;
+      }
+      .stage {
+        background: #132f38;
+        color: #f4f9f6;
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin: 13px 0;
+        overflow: hidden;
+      }
+      .stage small {
+        color: var(--mint);
+      }
+      .stage strong,
+      .stats strong {
+        display: block;
+        font-size: clamp(20px, 2.5vw, 29px);
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+      }
+      .stage svg {
+        display: block;
+        width: 100%;
+        max-height: 205px;
+        margin: auto;
+      }
+      .stage text {
+        font: 600 17px monospace;
+        fill: #d1e5df;
+      }
+      .stats > div {
+        flex: 1;
+        min-width: 95px;
+      }
+      .stats {
+        gap: 18px;
+      }
+      .rule,
+      footer,
+      .muted {
+        color: var(--smoke);
+        font-size: 14px;
+      }
+      .rule {
+        border-left: 3px solid #94baad;
+        padding-left: 13px;
+        margin: 15px 0;
+      }
+      .notice {
+        padding: 13px 16px;
+        border-radius: 7px;
+        background: #dff4e9;
+        color: #124739;
+        margin: 14px 0;
+      }
+      .warn {
+        background: #fff0d2;
+        color: #714617;
+      }
+      details {
+        margin: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .track {
+        display: flex;
+        gap: 4px;
+        margin: 15px 0;
+      }
+      .track i {
+        height: 5px;
+        flex: 1;
+        background: #dae3e3;
+        border-radius: 2px;
+      }
+      .track .ok {
+        background: #118260;
+      }
+      .track .miss {
+        background: #d97b27;
+      }
+      .tools {
+        margin: 16px 0;
+      }
+      .tools button {
+        flex: auto;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .mapping {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      }
+      textarea {
+        width: 100%;
+        font: 13px/1.4 monospace;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 12px;
+        color: var(--smoke);
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 310px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 27px;
+        padding: 16px 0;
+      }
+      .intro {
+        margin-bottom: 18px;
+      }
+      .counter {
+        padding: 14px 0;
+        border-block: 1px solid var(--line);
+        margin: 10px 0 18px;
+      }
+      .counter button {
+        font-size: 13px;
+      }
+      .counter p {
+        margin: 5px 0;
+      }
+      .success {
+        font-weight: 700;
+        color: #006851;
+      }
+      .mono {
+        font: 14px monospace;
+      }
+      input[type='range'] {
+        accent-color: #00785f;
+        width: 100%;
+        padding: 0;
+      }
+      .secondary {
+        background: #f3f6f4;
+      }
+      .tools button:last-child {
+        background: #13353e;
+        color: white;
+      }
+      .compact {
+        font-size: 13px;
+        padding: 7px 11px;
+      }
+      #mobile {
+        display: none;
+      }
+      @media (max-width: 850px) {
+        aside {
+          display: none;
+        }
+        #mobile {
+          display: block;
+          width: 100%;
+          margin-bottom: 20px;
+          font-weight: 600;
+        }
+        .grid {
+          display: block;
+        }
+        main {
+          padding-top: 14px;
+        }
+        .stage {
+          padding: 14px;
+        }
+        .stats {
+          gap: 10px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        header {
+          font-size: 13px;
+        }
+        header strong {
+          font-size: 16px;
+        }
+        .tools button {
+          padding: 10px;
+        }
+        .panel {
+          margin: 10px 0;
+        }
+        .stage text {
+          font-size: 21px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="flex"><strong>◉ ORBIT</strong><span class="tag">Industrial challenges</span></div>
+      <nav>
+        <a href="https://github.com/yas1i/orbit-handoff" target="_blank" rel="noopener">Source ↗</a> &nbsp;
+        <a href="https://github.com/yas1i/orbit-handoff/discussions/5" target="_blank" rel="noopener"
+          >Community ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <select id="mobile" aria-label="Choose a challenge"></select>
+      <div class="grid">
+        <aside>
+          <small>Challenge library</small>
+          <div id="library"></div>
+          <div class="counter">
+            <strong id="count"></strong>
+            <p class="muted">Saved in this browser when available.</p>
+            <button id="save">Export all results</button>
+          </div>
+          <p class="muted">Try a case, then ask a colleague to reproduce it independently.</p>
+        </aside>
+        <article>
+          <div id="intro"></div>
+          <section id="work" aria-live="polite"></section>
+          <div class="row">
+            <button id="export" class="compact">Export results</button
+            ><button id="advance" class="compact">Next challenge →</button>
+          </div>
+          <details id="history">
+            <summary>Run history</summary>
+            <div id="runs"></div>
+          </details>
+        </article>
+      </div>
+      <footer>
+        WAJD · Fictional scenarios only. No machine control or safety approval.
+        <a href="https://github.com/yas1i/orbit-handoff/issues/new/choose" target="_blank" rel="noopener"
+          >Share a synthetic case ↗</a
+        >
+      </footer>
+    </main>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
