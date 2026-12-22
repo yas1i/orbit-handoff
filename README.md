@@ -1,4 +1,7 @@
-# Orbit Handoff
+# WAJD Orbit Handoff
+
+**WAJD Orbit · Licensed under MIT**
+
 [Research library · 4 Zenodo papers](#research-behind-the-questions)
 
 **[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
@@ -13,9 +16,19 @@
 | [06 The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6) | Optimise 480 simulated minutes | At least 580 good units within 85 kWh |
 | [07 The Universal Connector](https://yas1i.github.io/orbit-handoff/#7) | Map synthetic JSON | Ten exact rows, one receipt |
 
-Open index.html locally or use either hosted site. Completed runs are kept in browser storage where allowed, up to 30 attempts. Export JSON to compare approaches. The simulation does not connect to any devices. The camera case compares metadata, not pixels. A passing connector example demonstrates agreement with one published trace only.
+Open index.html locally or use either hosted site. Up to 30 completed runs stay in tab memory. Clear data removes these and earlier saved results for this origin. Export JSON to compare approaches. The simulation does not connect to any devices. The camera case compares metadata, not pixels. A passing connector example demonstrates agreement with one published trace only.
 
-Build with node build.mjs after editing src/. Run node --test test.mjs. The optional UI check uses jsdom 26 and node ui-test.cjs. No runtime dependencies. The original single-case page remains available as [original.html](original.html).
+Install locked dependencies with npm ci, then build with node build.mjs after editing src/. Run node --test test.mjs. Run npm run test:ui for the browser DOM checks. React is bundled locally. No external scripts load at runtime. The original single-case page remains available as [original.html](original.html).
+
+## Local comparison service
+
+Run `npm start` with Node 24 or newer, then open http://127.0.0.1:4381/ and select The Midnight Shift. The local Node service computes 36 synthetic plans and serves them at GET /api/shifts. It accepts no input files, commands or credentials. The standalone edition calculates the same plans in the browser. React powers the comparison and the connector workbench. The remaining exercises use browser JavaScript.
+
+## Privacy boundaries
+
+Use fabricated examples only. Both editions process the replay in the browser. Result exports omit custom record values and field names. Download mapping explicitly includes your field names. Never distribute it without review. The local comparison service binds to loopback only. Do not proxy it onto a network. It has no identity or tenant controls.
+
+Page memory is temporary. Browser history, downloads, browser extensions, hosting access logs and backups have their own retention. Clear data resets the active exercise and removes the previous run-history key for this origin when accessible. It cannot erase downloaded files or data at another origin. The public bundle includes the full rules and test fixture. It must never contain proprietary configurations, private keys, live telemetry or customer information.
 
 ## Research behind the questions
 
@@ -49,7 +62,7 @@ This study examines how people who cannot see an agent’s screen can independen
 
 **[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3)** — If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
 
-### [A Virological Model of Prompt Injection in Agentic AI: Within-Agent Replication, Latent Reservoirs, and Quasispecies Escape as a Multi-Scale Defence Framework](https://zenodo.org/records/21910586)
+### [Prompt injection across agents (short citation)](https://zenodo.org/records/21910586)
 
 Publication · 13 August 2026 · [DOI 10.5281/zenodo.21910586](https://doi.org/10.5281/zenodo.21910586)
 

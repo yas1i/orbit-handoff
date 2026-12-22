@@ -59,23 +59,45 @@ for (let [id, value] of [
 }
 click('finish')
 assert.match($('verdict').textContent, /Passed/)
-select(6)
-click('demo')
-click('check')
-assert.match($('report').textContent, /Fixture passed/)
-$('field1').value = $('field0').value
-click('check')
-assert.match($('report').textContent, /distinct/)
-$('input').value = '['
-click('parse')
-assert.match($('report').textContent, /valid JSON/)
-assert.equal($('count').textContent, '7 of 7 passed')
-assert.deepEqual(errors, [])
-console.log('PASS all 7 activities, shift retry, duplicate field and malformed input')
-for (const button of d.querySelectorAll('[data-paper]')) {
-  button.click()
-  assert.equal(w.location.hash, '#' + button.dataset.paper)
+async function verify() {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+  click('compare')
+  await settle()
+  assert.equal(d.querySelectorAll('#work table tbody tr').length, 36)
+  select(6)
+  click('demo')
+  await settle()
+  click('check')
+  await settle()
+  assert.match($('report').textContent, /Fixture passed/)
+  $('field1').value = $('field0').value
+  click('check')
+  await settle()
+  assert.match($('report').textContent, /distinct/)
+  $('input').value = '['
+  click('parse')
+  await settle()
+  assert.match($('report').textContent, /valid JSON/)
+  assert.equal($('count').textContent, '7 of 7 passed')
+  assert.deepEqual(errors, [])
+  console.log('PASS all 7 activities, shift retry, duplicate field and malformed input')
+  for (const button of d.querySelectorAll('[data-paper]')) {
+    button.click()
+    assert.equal(w.location.hash, '#' + button.dataset.paper)
+  }
+  assert.deepEqual(errors, [])
+  console.log('PASS research navigation')
+  assert.equal(w.localStorage.length, 0)
+  w.localStorage.setItem('orbit.community.runs.v2', 'legacy')
+  w.confirm = () => true
+  click('erase')
+  assert.equal(w.localStorage.length, 0)
+  assert.equal($('count').textContent, '0 of 7 passed')
+  assert.deepEqual(errors, [])
+  dom.window.close()
 }
-assert.deepEqual(errors, [])
-console.log('PASS research navigation')
-dom.window.close()
+verify().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+  dom.window.close()
+})

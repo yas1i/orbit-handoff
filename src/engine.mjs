@@ -190,3 +190,25 @@ export function shift({ robots, buffer, rate, service }) {
   }
   return history
 }
+
+export function compareShifts() {
+  const plans = []
+  for (const robots of [1, 2, 3])
+    for (const buffer of [10, 30, 60])
+      for (const rate of [1, 2])
+        for (const service of [true, false]) {
+          const { packed, kwh, down, starved } = shift({ robots, buffer, rate, service }).at(-1)
+          plans.push({
+            robots,
+            buffer,
+            rate,
+            service,
+            packed,
+            kwh,
+            down,
+            starved,
+            passed: packed >= 580 && kwh <= 85,
+          })
+        }
+  return plans.sort((a, b) => Number(b.passed) - Number(a.passed) || b.packed - a.packed || a.kwh - b.kwh)
+}

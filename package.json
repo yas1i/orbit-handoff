@@ -1,0 +1,23 @@
+{
+  "name": "orbit-handoff",
+  "version": "2.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs",
+    "test:ui": "node ui-test.cjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0"
+  }
+}

@@ -105,3 +105,37 @@ test('published research cards link to all four records and corresponding DOIs',
     assert.ok(page.includes('data-paper="' + p.case + '"'))
   }
 })
+
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import { createLab } from './server.mjs'
+test('public shell pins script and styles, blocks connections and avoids durable run writes', () => {
+  const page = readFileSync('index.html', 'utf8')
+  for (const tag of ['script', 'style']) {
+    const content = page.slice(page.indexOf('<' + tag + '>') + tag.length + 2, page.indexOf('</' + tag + '>'))
+    const digest = createHash('sha256').update(content).digest('base64')
+    assert.ok(page.includes(tag + "-src 'sha256-" + digest + "'"))
+  }
+  assert.ok(page.includes("connect-src 'none'"))
+  assert.ok(!page.includes('localStorage.setItem'))
+  assert.ok(!page.includes("'unsafe-inline'"))
+})
+test('loopback service serves only the app and fixed synthetic plans', async (t) => {
+  const server = createLab()
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const base = 'http://127.0.0.1:' + server.address().port
+  const response = await fetch(base + '/')
+  assert.match(await response.text(), /data-runtime="node"/)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.equal((await (await fetch(base + '/api/shifts')).json()).length, 36)
+  assert.equal((await fetch(base + '/api/shifts', { method: 'POST', body: 'synthetic' })).status, 405)
+  assert.equal(
+    (await fetch(base + '/api/shifts', { headers: { Origin: 'https://example.org' } })).status,
+    403,
+  )
+  assert.equal((await fetch(base + '/api/shifts?demo=true')).status, 404)
+  assert.equal((await fetch(base + '/README.md')).status, 404)
+})

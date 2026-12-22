@@ -1,5 +1,5 @@
 ---
-title: Orbit Handoff
+title: WAJD Orbit Handoff
 emoji: 📦
 colorFrom: green
 colorTo: blue
@@ -12,7 +12,9 @@ tags:
   - industrial-automation
   - interoperability
 ---
-# Orbit Handoff · Seven industrial challenges
+# WAJD Orbit Handoff · Seven industrial challenges
+
+**WAJD Orbit · Licensed under MIT**
 
 A delivery robot showed us a 49 KB file we were struggling to retrieve. That small problem led to a bigger question. When the robot says “delivered”, how does the rest of the factory know?
 
@@ -60,7 +62,7 @@ This study examines how people who cannot see an agent’s screen can independen
 
 **[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3)** — If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
 
-### [A Virological Model of Prompt Injection in Agentic AI: Within-Agent Replication, Latent Reservoirs, and Quasispecies Escape as a Multi-Scale Defence Framework](https://zenodo.org/records/21910586)
+### [Prompt injection across agents (short citation)](https://zenodo.org/records/21910586)
 
 Publication · 13 August 2026 · [DOI 10.5281/zenodo.21910586](https://doi.org/10.5281/zenodo.21910586)
 
@@ -70,4 +72,4 @@ This paper uses mathematical modelling and simulation to study how untrusted ins
 
 [Share a counterexample or propose a replication](https://github.com/yas1i/orbit-handoff/discussions/5). Use fictional data and identify the claim you tested.
 
-WAJD AI Ltd maintains this voluntary MIT-licensed experiment and is exploring commercial integration products. The exercises use synthetic inputs, local scoring and no machine controls. Browser history is limited to the last 30 completed runs when storage is available. Export results before closing. Never submit private plant records. A fixed example cannot demonstrate general compatibility, safety or regulatory compliance.
+WAJD AI Ltd maintains this voluntary MIT-licensed experiment and is exploring commercial integration products. The exercises use synthetic inputs, local scoring and no machine controls. Results stay in page memory for up to 30 attempts. Use Clear data to remove previous saved history on this origin. Export results before closing. Never submit private plant records. A fixed example cannot demonstrate general compatibility, safety or regulatory compliance.

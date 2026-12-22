@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"
+      content="default-src 'none'; style-src 'STYLE_HASH';script-src 'SCRIPT_HASH';base-uri 'none';form-action 'none';connect-src 'none';object-src 'none'"
     />
-    <title>Orbit · Industrial challenges</title>
+    <meta name="referrer" content="no-referrer" />
+    <title>WAJD Orbit · Industrial challenges</title>
     <style>
       * {
         box-sizing: border-box;
@@ -413,11 +414,14 @@
       .papers .mono {
         font-size: 13px;
       }
+      .stage text.ink {
+        fill: #112730;
+      }
     </style>
   </head>
   <body>
     <header>
-      <div class="flex"><strong>◉ ORBIT</strong><span class="tag">Industrial challenges</span></div>
+      <div class="flex"><strong>◉ WAJD ORBIT</strong><span class="tag">Industrial challenges</span></div>
       <nav>
         <a href="#research" id="researchLink">Research ↓</a>
         <a href="https://github.com/yas1i/orbit-handoff" target="_blank" rel="noopener">Source ↗</a> &nbsp;
@@ -434,7 +438,7 @@
           <div id="library"></div>
           <div class="counter">
             <strong id="count"></strong>
-            <p class="muted">Saved in this browser when available.</p>
+            <p class="muted">New results stay in this tab. Export before reloading.</p>
             <button id="save">Export all results</button>
           </div>
           <p class="muted">Try a case, then ask a colleague to reproduce it independently.</p>
@@ -445,6 +449,10 @@
           <div class="row">
             <button id="export" class="compact">Export results</button
             ><button id="advance" class="compact">Next challenge →</button>
+          </div>
+          <div class="row">
+            <p id="privacy" class="muted">Local scoring · No replay uploads · Last 30 attempts in memory</p>
+            <button id="erase" class="compact">Clear data</button>
           </div>
           <details id="history">
             <summary>Run history</summary>
@@ -466,7 +474,7 @@
         <div class="papers"><!--PAPERS--></div>
       </section>
       <footer>
-        WAJD · Fictional scenarios only. No machine control or safety approval.
+        WAJD Orbit · MIT licensed · Fictional scenarios only. No machine control or safety approval.
         <a href="https://github.com/yas1i/orbit-handoff/issues/new/choose" target="_blank" rel="noopener"
           >Share a synthetic case ↗</a
         >

@@ -82,10 +82,18 @@ let current = 0,
   configuration,
   recorded = false
 const storageKey = 'orbit.community.runs.v2'
-try {
-  const data = JSON.parse(localStorage.getItem(storageKey))
-  if (Array.isArray(data)) historyLog = data.slice(-30)
-} catch {}
+let unmount
+$('erase').onclick = () => {
+  if (!window.confirm('Clear current input, results and any earlier saved run history for this app?')) return
+  historyLog = []
+  openCase(current)
+  try {
+    localStorage.removeItem(storageKey)
+    $('privacy').textContent = 'Tab cleared. Any previous browser history for this app was removed.'
+  } catch {
+    $('privacy').textContent = 'Tab cleared. Saved browser data could not be accessed.'
+  }
+}
 function download(name, obj) {
   const a = document.createElement('a')
   a.download = name + '.json'
@@ -137,9 +145,7 @@ function storeRun(passed, summary, evidence) {
     evidence,
   })
   historyLog = historyLog.slice(-30)
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(historyLog))
-  } catch {}
+
   update()
 }
 $('export').onclick = $('save').onclick = () =>
@@ -150,6 +156,8 @@ $('mobile').innerHTML = cases
 $('mobile').onchange = (e) => openCase(+e.target.value)
 $('advance').onclick = () => openCase((current + 1) % 7)
 function openCase(i) {
+  unmount?.()
+  unmount = null
   if (location.hash !== '#' + (i + 1)) {
     try {
       window.history.replaceState(null, '', '#' + (i + 1))
@@ -254,7 +262,7 @@ function question() {
           [0, 1]
             .map(
               (i) =>
-                `<g transform="translate(${i * 300},0)"><rect x="8" y="4" width="284" height="145" rx="7" fill="#0b222b"/><path d="M28 42V22H48M252 22h20v20M28 110v20h20M252 130h20v-20" stroke="#6b9d9c" stroke-width="2" fill="none"/><text x="60" y="33">CAM ${i + 1} · ${l[i ? 3 : 0]}</text><rect x="57" y="53" width="186" height="38" rx="5" fill="${l[1 + i] === 'pass' ? '#a0dfc7' : '#ffd697'}"/><text x="150" y="78" text-anchor="middle" style="fill:#102730">${l[i + 1].toUpperCase()}</text><text x="150" y="123" text-anchor="middle">${l[4 + i]}%</text></g>`,
+                `<g transform="translate(${i * 300},0)"><rect x="8" y="4" width="284" height="145" rx="7" fill="#0b222b"/><path d="M28 42V22H48M252 22h20v20M28 110v20h20M252 130h20v-20" stroke="#6b9d9c" stroke-width="2" fill="none"/><text x="60" y="33">CAM ${i + 1} · ${l[i ? 3 : 0]}</text><rect x="57" y="53" width="186" height="38" rx="5" fill="${l[1 + i] === 'pass' ? '#a0dfc7' : '#ffd697'}"/><text x="150" y="78" text-anchor="middle" class="ink">${l[i + 1].toUpperCase()}</text><text x="150" y="123" text-anchor="middle">${l[4 + i]}%</text></g>`,
             )
             .join(''),
         ) +
@@ -379,7 +387,7 @@ function traffic() {
   const p = f.active,
     x = p ? 60 + (1 - p.remaining / jobs.find((j) => j[0] === p.id)[2]) * 480 : 0
   const lane = plot(
-    `<rect x="34" y="30" width="532" height="70" rx="8" fill="#091e27"/><path d="M50 65H550" stroke="#769292" stroke-dasharray="14 10" stroke-width="3"/><rect x="265" y="10" width="70" height="105" fill="${f.blocked ? '#ee9753' : '#458476'}" opacity=".72"/>${p ? `<g transform="translate(${p.id[0] === 'A' ? x : 600 - x},65)"><rect x="-30" y="-21" width="60" height="42" rx="7" fill="#fece7e"/><text y="6" text-anchor="middle" style="fill:#112730">${p.id}</text></g>` : ''}<text x="34" y="142">A →</text><text x="300" y="142" text-anchor="middle">${f.blocked ? 'CLOSED' : p ? p.remaining + ' MIN LEFT' : 'OPEN'}</text><text x="566" y="142" text-anchor="end">← B</text>`,
+    `<rect x="34" y="30" width="532" height="70" rx="8" fill="#091e27"/><path d="M50 65H550" stroke="#769292" stroke-dasharray="14 10" stroke-width="3"/><rect x="265" y="10" width="70" height="105" fill="${f.blocked ? '#ee9753' : '#458476'}" opacity=".72"/>${p ? `<g transform="translate(${p.id[0] === 'A' ? x : 600 - x},65)"><rect x="-30" y="-21" width="60" height="42" rx="7" fill="#fece7e"/><text y="6" text-anchor="middle" class="ink">${p.id}</text></g>` : ''}<text x="34" y="142">A →</text><text x="300" y="142" text-anchor="middle">${f.blocked ? 'CLOSED' : p ? p.remaining + ' MIN LEFT' : 'OPEN'}</text><text x="566" y="142" text-anchor="end">← B</text>`,
   )
   $('work').innerHTML =
     '<div class="panel"><small>Exclusive reservation · aisle 04</small><div class="stage">' +
@@ -470,6 +478,9 @@ function night() {
     '</div><p class="rule">600 units available. Each AMR brings up to 10 units every 12 minutes. The supply route closes from 02:00 to 02:30. Preventive service takes 10 minutes at 03:00. Otherwise a breakdown starts at 04:15 and lasts an hour.</p><div id="screen"></div><div class="tools">' +
     btn('play', 'Run shift') +
     '<button id="jump">Advance 30 min</button><button id="finish">Finish shift</button></div><div id="verdict"></div></div><details><summary>Simulation assumptions</summary><p>Periodic deliveries are staggered. One pack consumes one unit. Every 37th processing slot fails inspection, with extra rejects from minute 220 to 254 without service. Estimates use 2 kW base, 1.6 kW per robot, 4 kW plus the speed setting while processing, and 0.012 kWh per delivered unit. This deterministic scenario does not predict plant performance.</p></details>'
+  const plans = document.createElement('div')
+  $('work').append(plans)
+  unmount = OrbitReact.mountPlans(plans, { compareShifts, download })
   function setup() {
     clearInterval(timer)
     timer = null
@@ -572,107 +583,7 @@ function night() {
   setup()
 }
 function connector() {
-  $('work').innerHTML =
-    '<div class="panel"><small>01 / Get the contract</small><p>Send the ten synthetic events through your adapter in order. Rename fields only. Keep values, types and timestamps unchanged. Use fictional data, never a plant export.</p><div class="flex"><button id="fixture">Download fixture</button><button id="demo">Try example</button></div><hr><small>02 / Map your JSON</small><p>Choose a JSON array up to 128 KiB or paste it below. Processing stays in this tab.</p><input id="file" type="file" accept=".json" aria-label="Synthetic JSON replay"><textarea id="input" rows="5" aria-label="Event JSON" placeholder="Paste the ten records"></textarea><button id="parse">Read fields</button><div id="mapping" class="mapping"></div><div id="validate" class="tools"></div><div id="report"></div></div><p class="muted">A fixture pass only verifies this example. Share steps, software version, custom code and setup time for independent reproduction. Test results omit your input values.</p><a href="https://github.com/yas1i/orbit-handoff/issues/3" rel="noopener" target="_blank">Join the manufacturer challenge ↗</a>'
-  let mode = 'Custom replay'
-  function clear() {
-    mode = 'Custom replay'
-    for (const id of ['mapping', 'validate', 'report']) $(id).innerHTML = ''
-  }
-  function error(msg) {
-    $('report').innerHTML = '<p class="notice warn">' + escape(msg) + '</p>'
-  }
-  function parse() {
-    const demo = mode === 'Example'
-    clear()
-    mode = demo ? 'Example' : 'Custom replay'
-    if (new Blob([$('input').value]).size > 131072) return error('Reduce the JSON to 128 KiB or less.')
-    let data
-    try {
-      data = JSON.parse($('input').value)
-    } catch {
-      return error('Use valid JSON with double-quoted field names.')
-    }
-    if (!Array.isArray(data) || data.length !== 10) return error('Expected ten records in arrival order.')
-    const fields = Object.keys(data[0] || {})
-    if (fields.length !== 7 || fields.some((k) => !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(k)))
-      return error(
-        'Use seven field names of up to 64 characters starting with a letter. Only letters, numbers, underscores and hyphens are accepted.',
-      )
-    const defaults = ['eventId', 'unitName', 'lot', 'bay', 'clockMs', 'state', 'validity']
-    $('mapping').innerHTML = keys
-      .map(
-        (k, i) =>
-          '<label>' +
-          k +
-          '<select id="field' +
-          i +
-          '"><option value="">Choose field</option>' +
-          fields
-            .map(
-              (f) =>
-                '<option ' +
-                (f === (fields.includes(k) ? k : defaults[i]) ? 'selected' : '') +
-                '>' +
-                f +
-                '</option>',
-            )
-            .join('') +
-          '</select></label>',
-      )
-      .join('')
-    $('validate').innerHTML = btn('check', 'Check all ten events')
-    $('mapping').onchange = () => ($('report').innerHTML = '')
-    $('check').onclick = () => {
-      const mapping = Object.fromEntries(keys.map((k, i) => [k, $('field' + i).value]))
-      try {
-        const result = score(data, mapping),
-          n = result.checks.filter((c) => c.match).length
-        const summary = mode + ' · ' + n + '/10 matched · ' + result.confirmed + ' confirmed'
-        $('report').innerHTML =
-          '<div class="notice ' +
-          (result.passed ? '' : 'warn') +
-          '">' +
-          summary +
-          ' · ' +
-          (result.passed ? 'Fixture passed' : 'Mismatch') +
-          '</div>' +
-          table(
-            ['Row', 'Expected', 'Observed', 'Contract'],
-            result.checks.map((c) => [c.row, c.expected, c.result, c.match ? 'Exact' : 'Mismatch']),
-          ) +
-          '<p>Contract checks compare all seven values, even when the observed decision matches.</p>' +
-          btn('getMap', 'Download mapping')
-        $('getMap').onclick = () => download('mapping', mapping)
-        storeRun(result.passed, summary, { mode, ...result })
-      } catch (e) {
-        error(e.message)
-      }
-    }
-  }
-  $('input').oninput = clear
-  $('parse').onclick = parse
-  $('fixture').onclick = () => download('reference', rows)
-  $('demo').onclick = () => {
-    mode = 'Example'
-    $('input').value = JSON.stringify(vendor, null, 2)
-    parse()
-  }
-  $('file').onchange = async (e) => {
-    clear()
-    $('input').value = ''
-    const f = e.target.files[0]
-    if (!f) return
-    if (f.size > 131072) return error('File too large. Limit 128 KiB.')
-    try {
-      const value = await f.text()
-      if (current !== 6 || $('file') !== e.target) return
-      $('input').value = value
-      parse()
-    } catch {
-      if (current === 6) error('Unable to read the file.')
-    }
-  }
+  unmount = OrbitReact.mount($('work'), { rows, vendor, download, storeRun })
 }
 function route() {
   openCase(/^#[1-7]$/.test(location.hash) ? Number(location.hash[1]) - 1 : 0)
