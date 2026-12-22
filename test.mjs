@@ -139,3 +139,21 @@ test('loopback service serves only the app and fixed synthetic plans', async (t)
   assert.equal((await fetch(base + '/api/shifts?demo=true')).status, 404)
   assert.equal((await fetch(base + '/README.md')).status, 404)
 })
+import { replayRound, validTrace } from './src/round.mjs'
+test('Round one preserves holds across passes, missing scans and early releases', () => {
+  for (const code of ['HDIS', 'HDRIS', 'HDISRH', 'HDISRF', 'HDISRW', 'DIR', 'SIR'])
+    assert.notEqual(replayRound(code).at(-1), 'Count receipt')
+  for (const code of ['HDISR', 'DS', 'FDIRWS']) assert.equal(replayRound(code).at(-1), 'Count receipt')
+  for (const code of ['', 'S', '<script>', 'S'.repeat(13), 'DSc', null]) assert.equal(validTrace(code), false)
+})
+
+test('every published round 01 sequence is unique, valid and reproducible', () => {
+  const items = load('rounds/01.json')
+  assert.ok(items.length)
+  assert.equal(new Set(items.map((x) => x.code)).size, items.length)
+  for (const item of items) {
+    assert.deepEqual(Object.keys(item).sort(), ['code', 'count'])
+    assert.ok(validTrace(item.code))
+    assert.equal(replayRound(item.code).at(-1) === 'Count receipt', item.count, item.code)
+  }
+})

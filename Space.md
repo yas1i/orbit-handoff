@@ -16,6 +16,22 @@ tags:
 
 **WAJD Orbit · Licensed under MIT**
 
+## [Join the Orbit Community Lab](https://yas1i.github.io/orbit-handoff/#community)
+
+An operator sees a hold. A robot reports delivery. The inspection passes. Who can count the tote?
+
+Try [the first blind replay](https://yas1i.github.io/orbit-handoff/#round1-HDIS), then change one event and give a colleague the new link. You can take part without writing code. We welcome a disagreement that another team can reproduce.
+
+- **Operators and integrators** — [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
+- **Quality teams** — [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
+- **Robot manufacturers and ROS developers** — [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
+- **Independent reviewers** — [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
+
+[How we review contributions](https://github.com/yas1i/orbit-handoff/blob/main/CONTRIBUTING.md) · [Round register](https://github.com/yas1i/orbit-handoff/blob/main/rounds/01.json)
+
+The six starting tests are project examples. External reproduction is open. Use fictional data only.
+
+
 A delivery robot showed us a 49 KB file we were struggling to retrieve. That small problem led to a bigger question. When the robot says “delivered”, how does the rest of the factory know?
 
 Choose a role and try one fictional case. Compare your result with someone who works on another part of the line.

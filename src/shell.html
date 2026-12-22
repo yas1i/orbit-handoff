@@ -417,7 +417,15 @@
       .stage text.ink {
         fill: #112730;
       }
-    </style>
+    #community{margin:36px 0;scroll-margin-top:20px;border-top:3px solid #00785f;padding-top:24px}
+#community li{margin:12px 0}
+#community input{width:100%;font-size:14px}
+#community details{margin-top:20px;width:100%}
+#community button[aria-pressed=true]{background:#13353e;color:white}
+#community button{margin:3px}
+#community .rule{margin-top:16px}
+.invite{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#d8f5e9;padding:16px 20px;border-radius:10px;margin-bottom:20px}
+</style>
   </head>
   <body>
     <header>
@@ -431,7 +439,8 @@
       </nav>
     </header>
     <main>
-      <select id="mobile" aria-label="Choose a challenge"></select>
+      <div class="invite"><strong>Community lab　/　Can an inspection clear a hold?</strong><a href="#community">Build a replay with a colleague →</a></div>
+<select id="mobile" aria-label="Choose a challenge"></select>
       <div class="grid">
         <aside>
           <small>Challenge library</small>
@@ -460,7 +469,8 @@
           </details>
         </article>
       </div>
-      <section id="research" aria-labelledby="researchTitle" tabindex="-1">
+      <section id="community" aria-label="Community lab"></section>
+<section id="research" aria-labelledby="researchTitle" tabindex="-1">
         <div class="row">
           <small>Research library · Zenodo</small><a href="#intro">Back to challenge ↑</a>
         </div>

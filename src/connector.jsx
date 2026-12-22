@@ -301,3 +301,4 @@ export function mountPlans(node, props) {
   flushSync(() => root.render(<Comparison {...props} />))
   return () => root.unmount()
 }
+export {community} from './community.jsx'

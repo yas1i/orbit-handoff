@@ -1,0 +1,8 @@
+[
+  {"code":"HDIS","count":false},
+  {"code":"HDISR","count":true},
+  {"code":"HDRIS","count":false},
+  {"code":"HDISRF","count":false},
+  {"code":"HDISRW","count":false},
+  {"code":"HDISRWFSIR","count":true}
+]

@@ -86,6 +86,7 @@ let unmount
 $('erase').onclick = () => {
   if (!window.confirm('Clear current input, results and any earlier saved run history for this app?')) return
   historyLog = []
+  OrbitReact.community('#community')
   openCase(current)
   try {
     localStorage.removeItem(storageKey)
@@ -155,10 +156,10 @@ $('mobile').innerHTML = cases
   .join('')
 $('mobile').onchange = (e) => openCase(+e.target.value)
 $('advance').onclick = () => openCase((current + 1) % 7)
-function openCase(i) {
+function openCase(i, preserve = false) {
   unmount?.()
   unmount = null
-  if (location.hash !== '#' + (i + 1)) {
+  if (!preserve && location.hash !== '#' + (i + 1)) {
     try {
       window.history.replaceState(null, '', '#' + (i + 1))
     } catch {}
@@ -601,7 +602,25 @@ document.querySelectorAll('[data-paper]').forEach((button) => {
     $('restart').focus({ preventScroll: true })
   }
 })
+function showRound() {
+  OrbitReact.community(location.hash)
+  $('community').scrollIntoView?.()
+}
+function isRound() {
+  return location.hash === '#community' || location.hash.startsWith('#round1-')
+}
 window.addEventListener('hashchange', () => {
   if (/^#[1-7]$/.test(location.hash)) route()
+  else if (isRound()) showRound()
 })
-route()
+if (isRound() || location.hash === '#research') {
+  openCase(0, true)
+  if (isRound()) showRound()
+  else {
+    OrbitReact.community('#community')
+    $('research').scrollIntoView?.()
+  }
+} else {
+  route()
+  OrbitReact.community('#community')
+}

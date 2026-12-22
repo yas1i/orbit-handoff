@@ -94,6 +94,25 @@ async function verify() {
   assert.equal(w.localStorage.length, 0)
   assert.equal($('count').textContent, '0 of 7 passed')
   assert.deepEqual(errors, [])
+  const lab = $('community')
+  const tap = async (label) => {
+    ;[...lab.querySelectorAll('button')].find((b) => b.textContent === label).click()
+    await settle()
+  }
+  await tap('Wait')
+  assert.match(lab.textContent, /Round rule · hold open/)
+  await tap('+ Authorised QA release')
+  assert.ok(lab.querySelector('input').value.endsWith('#round1-HDISR'))
+  assert.ok(!lab.querySelector('[role=status]'))
+  w.location.hash = '#round1-HDISR'
+  await settle()
+  await tap('Count receipt')
+  assert.match(lab.textContent, /Round rule · Count receipt/)
+  w.location.hash = '#round1-DDX'
+  await settle()
+  assert.match(lab.textContent, /Invalid replay/)
+  assert.deepEqual(errors, [])
+  console.log('PASS community voting, editing, replay and invalid link')
   dom.window.close()
 }
 verify().catch((error) => {

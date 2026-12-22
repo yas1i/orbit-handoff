@@ -2,6 +2,22 @@
 
 **WAJD Orbit · Licensed under MIT**
 
+## [Join the Orbit Community Lab](https://yas1i.github.io/orbit-handoff/#community)
+
+An operator sees a hold. A robot reports delivery. The inspection passes. Who can count the tote?
+
+Try [the first blind replay](https://yas1i.github.io/orbit-handoff/#round1-HDIS), then change one event and give a colleague the new link. You can take part without writing code. We welcome a disagreement that another team can reproduce.
+
+- **Operators and integrators** — [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
+- **Quality teams** — [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
+- **Robot manufacturers and ROS developers** — [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
+- **Independent reviewers** — [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
+
+[How we review contributions](https://github.com/yas1i/orbit-handoff/blob/main/CONTRIBUTING.md) · [Round register](https://github.com/yas1i/orbit-handoff/blob/main/rounds/01.json)
+
+The six starting tests are project examples. External reproduction is open. Use fictional data only.
+
+
 [Research library · 4 Zenodo papers](#research-behind-the-questions)
 
 **[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
