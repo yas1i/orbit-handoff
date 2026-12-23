@@ -60,6 +60,9 @@ const notices = [
   'node_modules/react/LICENSE',
   'node_modules/react-dom/LICENSE',
   'node_modules/scheduler/LICENSE',
+  'node_modules/three/LICENSE',
+  'node_modules/@noble/curves/LICENSE',
+  'node_modules/@noble/hashes/LICENSE',
 ]
   .map((file) => read(file))
   .join('\n')
@@ -68,7 +71,7 @@ writeFileSync(
   html
     .replace('SCRIPT_HASH', hash(html.match(/<script>([\s\S]*?)<\/script>/)[1]))
     .replace('STYLE_HASH', hash(html.match(/<style>([\s\S]*?)<\/style>/)[1])) +
-    '\n<!-- WAJD Orbit, React, React DOM and Scheduler licence notices\n' +
+    '\n<!-- WAJD Orbit, React, React DOM, Scheduler, three.js, noble curves and noble hashes licence notices\n' +
     notices +
     '-->\n',
 )

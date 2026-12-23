@@ -6,7 +6,7 @@
 
 For automation integrators repeating acceptance tests after a software change. Compare one order with a fleet report, station scan and QA release. Try a wrong lot, remove the release, retry an event or supply your own fictional export. The result explains why the records agree or need review.
 
-**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. Independent testing and customer time savings remain unverified. The older seven exercises and papers are background material.
+**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. A short latest status query gets 12 of the 16 right. With simulated message faults, WH-1 lets through about 1 wrong delivery in 1,000, the same as that query, and sends more good deliveries to review. Independent testing and customer time savings remain unverified. [Results and known gaps](https://github.com/yas1i/orbit-handoff/blob/main/HANDOFF.md#known-gaps). The older seven exercises and papers are background material.
 
 **Public and commercial scope.** WAJD AI Ltd maintains this MIT-licensed verifier, examples and tests. Anyone can reuse them under the licence. Our proposed paid service covers site-specific mapping, witnessed acceptance and repeat testing. Planned private deployment management, customer-specific integrations and managed evidence storage would be developed separately. No exclusive rights over the public checker or community submissions are assumed.
 
@@ -16,10 +16,10 @@ An operator sees a hold. A robot reports delivery. The inspection passes. Who ca
 
 Try [the first blind replay](https://yas1i.github.io/orbit-handoff/#round1-HDIS), then change one event and give a colleague the new link. You can take part without writing code. We welcome a disagreement that another team can reproduce.
 
-- **Operators and integrators** — [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
-- **Quality teams** — [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
-- **Robot manufacturers and ROS developers** — [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
-- **Independent reviewers** — [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
+- **Operators and integrators:** [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
+- **Quality teams:** [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
+- **Robot manufacturers and ROS developers:** [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
+- **Independent reviewers:** [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
 
 [How we review contributions](https://github.com/yas1i/orbit-handoff/blob/main/CONTRIBUTING.md) · [Round register](https://github.com/yas1i/orbit-handoff/blob/main/rounds/01.json)
 
@@ -29,6 +29,16 @@ The six starting tests are project examples. External reproduction is open. Use 
 [Research library · 4 Zenodo papers](#research-behind-the-questions)
 
 **[Play on Hugging Face](https://huggingface.co/spaces/yasirawan/orbit-handoff) · [GitHub Pages](https://yas1i.github.io/orbit-handoff/) · [Community discussion](https://github.com/yas1i/orbit-handoff/discussions/5)**
+
+## Production loop
+
+[loop.mjs](src/loop.mjs) simulates one production order, from order received to 3PL shipment. Each step starts with an event. Each message has an ID and needs an answer. A repeat with the same ID never acts twice. After three tries without an answer the loop stops and names a person. Every message and every delivery record carries an Ed25519 signature over its whole content. A message with a wrong signature, changed content or an old order number is refused. The keys are made when the page opens, so this shows the check, not how a site would manage its keys.
+
+Orbit only advises. Plant control decides whether a vehicle moves, and it can say no or disconnect Orbit. The shift lead then compares the same records by hand.
+
+Choose "Save the log" to keep the record of an order. `node check-log.mjs saved-log.json` shows if any entry was changed, moved or removed. How this compares with the NCSC guidance is in [OT-SECURITY.md](OT-SECURITY.md).
+
+[line.mjs](src/line.mjs) simulates six assembly cells, their parts, power and right first time count. Every number is an assumption. No real plant system is connected. In the 3D view, choose Cells, then one of the six ceiling cameras, to watch the same minutes at that cell. People are left out of the camera pictures.
 
 ## Background exercises
 
@@ -44,7 +54,7 @@ The six starting tests are project examples. External reproduction is open. Use 
 
 Open index.html locally or use either hosted site. Up to 30 completed runs stay in tab memory. Clear data removes these and earlier saved results for this origin. Export JSON to compare approaches. The simulation does not connect to any devices. The camera case compares metadata, not pixels. A passing connector example demonstrates agreement with one published trace only.
 
-Install locked dependencies with npm ci, then build with node build.mjs after editing src/. Run node --test test.mjs. Run npm run test:ui for the browser DOM checks. React is bundled locally. No external scripts load at runtime. The original single-case page remains available as [original.html](original.html).
+Install locked dependencies with npm ci, then build with node build.mjs after editing src/. Run node --test test.mjs. Run npm run test:ui for the browser DOM checks. React and three.js are bundled locally. No external scripts load at runtime. The original single-case page remains available as [original.html](original.html).
 
 ## Local comparison service
 
@@ -70,7 +80,7 @@ Technical note · 1 November 2026 · [DOI 10.5281/zenodo.23858322](https://doi.o
 
 The note describes how an AI assistant can examine industrial evidence while remaining separated from plant controls.
 
-**[Try The Silent Machine](https://yas1i.github.io/orbit-handoff/#5)** — When a machine goes quiet, what can an analyst conclude from the last good reading alone?
+**[Try The Silent Machine](https://yas1i.github.io/orbit-handoff/#5):** When a machine goes quiet, what can an analyst conclude from the last good reading alone?
 
 ### [HERMES-OT: Hierarchical Embedded Reasoning Models for Predictive Cyber-Physical Defence in Industrial Control Systems](https://zenodo.org/records/22261067)
 
@@ -78,7 +88,7 @@ Preprint · 2 September 2026 · [DOI 10.5281/zenodo.22261067](https://doi.org/10
 
 This proposal explores how specialised models could connect industrial telemetry with equipment relationships and physical consequences.
 
-**[Try The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6)** — Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?
+**[Try The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6):** Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?
 
 ### [Baseerat: Measuring the Oversight Gap When a Computer-Use Agent's Overseer Cannot See the Screen](https://zenodo.org/records/22087563)
 
@@ -86,7 +96,7 @@ Preprint · 24 August 2026 · [DOI 10.5281/zenodo.22087563](https://doi.org/10.5
 
 This study examines how people who cannot see an agent’s screen can independently check its account of what happened.
 
-**[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3)** — If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
+**[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3):** If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
 
 ### [Prompt injection across agents (short citation)](https://zenodo.org/records/21910586)
 
@@ -94,7 +104,7 @@ Publication · 13 August 2026 · [DOI 10.5281/zenodo.21910586](https://doi.org/1
 
 This paper uses mathematical modelling and simulation to study how untrusted instructions can persist in an AI system and spread between agents.
 
-**[Try The Universal Connector](https://yas1i.github.io/orbit-handoff/#7)** — Which incoming values should remain data even if a downstream assistant reads them?
+**[Try The Universal Connector](https://yas1i.github.io/orbit-handoff/#7):** Which incoming values should remain data even if a downstream assistant reads them?
 
 [Share a counterexample or propose a replication](https://github.com/yas1i/orbit-handoff/discussions/5). Use fictional data and identify the claim you tested.
 

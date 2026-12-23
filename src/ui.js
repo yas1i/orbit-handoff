@@ -617,6 +617,9 @@ window.addEventListener('hashchange', () => {
   } else if (isRound()) showRound()
 })
 OrbitReact.handoff(download)
+OrbitReact.twin($('twin'))
+OrbitReact.loop($('loop'), download)
+OrbitReact.lineView($('line'))
 if (!location.hash || location.hash === '#verify') {
   openCase(0, true)
   OrbitReact.community('#community')

@@ -1,4 +1,5 @@
 import { verify } from './verify.mjs'
+import { latestStatus } from './baselines.mjs'
 import { readFileSync } from 'node:fs'
 const base = JSON.parse(readFileSync(new URL('./sample.json', import.meta.url)))
 const variants = {
@@ -20,7 +21,7 @@ const variants = {
   double: [false, (e) => e.push({ ...e[0], time: e[3].time + 1, id: 'z' })],
 }
 const totals = Object.fromEntries(
-  ['delivery', 'deliveryAndScan', 'presenceJoin', 'WH1'].map((k) => [
+  ['delivery', 'deliveryAndScan', 'presenceJoin', 'latestStatus', 'WH1'].map((k) => [
     k,
     { falseMatch: 0, missedMatch: 0, correct: 0 },
   ]),
@@ -60,7 +61,8 @@ for (let i = 0; i < 25; i++)
       ),
     )
     const WH1 = verify(x).decision === 'MATCH'
-    for (const [key, result] of Object.entries({ delivery, deliveryAndScan, presenceJoin, WH1 }))
+    const latest = latestStatus(x)
+    for (const [key, result] of Object.entries({ delivery, deliveryAndScan, presenceJoin, latestStatus: latest, WH1 }))
       totals[key][result === expected ? 'correct' : result ? 'falseMatch' : 'missedMatch']++
   }
 console.log(

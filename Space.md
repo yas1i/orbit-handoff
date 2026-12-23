@@ -20,7 +20,7 @@ tags:
 
 For automation integrators repeating acceptance tests after a software change. Compare one order with a fleet report, station scan and QA release. Try a wrong lot, remove the release, retry an event or supply your own fictional export. The result explains why the records agree or need review.
 
-**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. Independent testing and customer time savings remain unverified. The older seven exercises and papers are background material.
+**Evidence so far.** WH-1 matched the expected decisions on 16 internally designed patterns, each repeated with 25 variations. A short latest status query gets 12 of the 16 right. With simulated message faults, WH-1 lets through about 1 wrong delivery in 1,000, the same as that query, and sends more good deliveries to review. Independent testing and customer time savings remain unverified. [Results and known gaps](https://github.com/yas1i/orbit-handoff/blob/main/HANDOFF.md#known-gaps). The older seven exercises and papers are background material.
 
 **Public and commercial scope.** WAJD AI Ltd maintains this MIT-licensed verifier, examples and tests. Anyone can reuse them under the licence. Our proposed paid service covers site-specific mapping, witnessed acceptance and repeat testing. Planned private deployment management, customer-specific integrations and managed evidence storage would be developed separately. No exclusive rights over the public checker or community submissions are assumed.
 
@@ -30,10 +30,10 @@ An operator sees a hold. A robot reports delivery. The inspection passes. Who ca
 
 Try [the first blind replay](https://yas1i.github.io/orbit-handoff/#round1-HDIS), then change one event and give a colleague the new link. You can take part without writing code. We welcome a disagreement that another team can reproduce.
 
-- **Operators and integrators** — [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
-- **Quality teams** — [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
-- **Robot manufacturers and ROS developers** — [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
-- **Independent reviewers** — [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
+- **Operators and integrators:** [define the evidence of receipt](https://github.com/yas1i/orbit-handoff/issues/1).
+- **Quality teams:** [challenge the hold rule](https://github.com/yas1i/orbit-handoff/issues/2).
+- **Robot manufacturers and ROS developers:** [build the independent adapter](https://github.com/yas1i/orbit-handoff/issues/3).
+- **Independent reviewers:** [replay an open case](https://github.com/yas1i/orbit-handoff/issues) and reply with the smallest change that alters the outcome.
 
 [How we review contributions](https://github.com/yas1i/orbit-handoff/blob/main/CONTRIBUTING.md) · [Round register](https://github.com/yas1i/orbit-handoff/blob/main/rounds/01.json)
 
@@ -44,13 +44,13 @@ A delivery robot showed us a 49 KB file we were struggling to retrieve. That sma
 
 Choose a role and try one fictional case. Compare your result with someone who works on another part of the line.
 
-1. **The Last Tote** — verify a receipt across ten messages.
-2. **The Missing Batch** — reconcile warehouse counts with ERP records.
-3. **The Blind Camera** — resolve conflicting inspection evidence.
-4. **The Blocked Aisle** — schedule two fleets through one crossing.
-5. **The Silent Machine** — handle missing, repeated and reset telemetry.
-6. **The Midnight Shift** — balance output against energy in an eight-hour simulation.
-7. **The Universal Connector** — map a synthetic vendor JSON export to a common contract.
+1. **The Last Tote:** verify a receipt across ten messages.
+2. **The Missing Batch:** reconcile warehouse counts with ERP records.
+3. **The Blind Camera:** resolve conflicting inspection evidence.
+4. **The Blocked Aisle:** schedule two fleets through one crossing.
+5. **The Silent Machine:** handle missing, repeated and reset telemetry.
+6. **The Midnight Shift:** balance output against energy in an eight-hour simulation.
+7. **The Universal Connector:** map a synthetic vendor JSON export to a common contract.
 
 [Source and tests](https://github.com/yas1i/orbit-handoff) · [Share a counterexample](https://github.com/yas1i/orbit-handoff/discussions/5) · [Manufacturer challenge](https://github.com/yas1i/orbit-handoff/issues/3)
 
@@ -68,7 +68,7 @@ Technical note · 1 November 2026 · [DOI 10.5281/zenodo.23858322](https://doi.o
 
 The note describes how an AI assistant can examine industrial evidence while remaining separated from plant controls.
 
-**[Try The Silent Machine](https://yas1i.github.io/orbit-handoff/#5)** — When a machine goes quiet, what can an analyst conclude from the last good reading alone?
+**[Try The Silent Machine](https://yas1i.github.io/orbit-handoff/#5):** When a machine goes quiet, what can an analyst conclude from the last good reading alone?
 
 ### [HERMES-OT: Hierarchical Embedded Reasoning Models for Predictive Cyber-Physical Defence in Industrial Control Systems](https://zenodo.org/records/22261067)
 
@@ -76,7 +76,7 @@ Preprint · 2 September 2026 · [DOI 10.5281/zenodo.22261067](https://doi.org/10
 
 This proposal explores how specialised models could connect industrial telemetry with equipment relationships and physical consequences.
 
-**[Try The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6)** — Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?
+**[Try The Midnight Shift](https://yas1i.github.io/orbit-handoff/#6):** Compare preventive and reactive maintenance. Where does lost production first appear in the minute log?
 
 ### [Baseerat: Measuring the Oversight Gap When a Computer-Use Agent's Overseer Cannot See the Screen](https://zenodo.org/records/22087563)
 
@@ -84,7 +84,7 @@ Preprint · 24 August 2026 · [DOI 10.5281/zenodo.22087563](https://doi.org/10.5
 
 This study examines how people who cannot see an agent’s screen can independently check its account of what happened.
 
-**[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3)** — If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
+**[Try The Blind Camera](https://yas1i.github.io/orbit-handoff/#3):** If a reviewer has only the exported record, can they tell whether both cameras inspected the same unit?
 
 ### [Prompt injection across agents (short citation)](https://zenodo.org/records/21910586)
 
@@ -92,7 +92,7 @@ Publication · 13 August 2026 · [DOI 10.5281/zenodo.21910586](https://doi.org/1
 
 This paper uses mathematical modelling and simulation to study how untrusted instructions can persist in an AI system and spread between agents.
 
-**[Try The Universal Connector](https://yas1i.github.io/orbit-handoff/#7)** — Which incoming values should remain data even if a downstream assistant reads them?
+**[Try The Universal Connector](https://yas1i.github.io/orbit-handoff/#7):** Which incoming values should remain data even if a downstream assistant reads them?
 
 [Share a counterexample or propose a replication](https://github.com/yas1i/orbit-handoff/discussions/5). Use fictional data and identify the claim you tested.
 

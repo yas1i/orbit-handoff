@@ -173,3 +173,144 @@ test('alternate mapping, novel order, input rejection and no raw identifiers in 
   assert.equal(verify({ ...x, events: [] }).decision, 'REVIEW')
   assert.throws(() => verify({ ...x, events: Array(501).fill({}) }))
 })
+
+import { simulate } from './faults.mjs'
+import { compare } from './signals.mjs'
+test('published fault results match a fresh run', () => {
+  const { per1000 } = simulate(0.02)
+  const table = readFileSync('HANDOFF.md', 'utf8').split('## Message faults')[1].split('## Known gaps')[0]
+  const page = readFileSync('src/handoff.jsx', 'utf8')
+  for (const { falseMatch, goodSentToReview } of Object.values(per1000)) {
+    assert.ok(table.includes(`| ${falseMatch.toFixed(1)} | ${goodSentToReview.toFixed(1)} |`))
+    for (const n of [falseMatch, goodSentToReview]) assert.ok(page.includes(n.toFixed(1)), n)
+  }
+})
+test('every reason the rule can give has a next step on the page', () => {
+  const rule = readFileSync('verify.mjs', 'utf8')
+  const page = readFileSync('src/handoff.jsx', 'utf8')
+  const reasons = [...rule.matchAll(/(?:flag|issues\.push)\('([^']+)'\)/g)].map((m) => m[1])
+  assert.equal(new Set(reasons).size, 12)
+  for (const r of reasons) assert.ok(page.includes(`'${r}': '`), r)
+})
+
+test('an ordinary signal finds a lost hold but not a hold nobody recorded', () => {
+  const lost = compare(0.02, 'separateFaults', 20000).per1000
+  assert.ok(lost.latestStatus.fromMissedHold > 0)
+  assert.equal(lost.numberingAndSignal.fromMissedHold, 0)
+  assert.equal(lost.askQaDirectly.fromMissedHold, 0)
+  const outage = compare(0.02, 'qaOutage', 20000).per1000
+  assert.equal(outage.numberingSignalResend.fromMissedHold, 0)
+  const unrecorded = compare(0, 'holdNotRecorded', 20000).per1000
+  for (const row of Object.values(unrecorded)) assert.ok(row.fromMissedHold > 0)
+})
+
+test('an old quality answer is worse than received messages unless both are used', async () => {
+  const { run } = await import('./study.mjs')
+  const { counts } = run({ lag: 10 * 60000 }, 20000)
+  assert.ok(counts.askTolerant.wrongHold > 10 * counts.latestStatus.wrongHold)
+  assert.ok(counts.askTolerantPlusMessages.wrongHold * 10 < counts.askTolerant.wrongHold)
+  assert.deepEqual(run({}, 5000), run({}, 5000))
+})
+
+test('the 3D view shows the decision the rule makes', async () => {
+  const { cases, withCamera, withPlate } = await import('./src/deliveries.mjs')
+  const got = cases.map((c) => [c.name, c.decision, c.good])
+  assert.deepEqual(got, [
+    ['All agree', 'MATCH', 'Counted'],
+    ['Wrong bay', 'REVIEW', 'Not counted'],
+    ['On hold', 'REVIEW', 'Not counted'],
+    ['Unrecorded hold', 'MATCH', 'Counted by mistake'],
+    ['Moved after scan', 'MATCH', 'Counted by mistake'],
+    ['Right lorry', 'MATCH', 'Clear to load'],
+    ['Wrong lorry', 'MATCH', 'Cleared by mistake'],
+    ['Misread plate', 'MATCH', 'Clear to load'],
+  ])
+  // ANPR catches the wrong lorry, but a misread also stops the right one.
+  assert.deepEqual(
+    cases.filter((c) => c.booked).map((c) => [withPlate(c).decision, withPlate(c).good]),
+    [
+      ['MATCH', 'Clear to load'],
+      ['REVIEW', 'Do not load'],
+      ['REVIEW', 'Sent for a check'],
+    ],
+  )
+  // The camera catches a moved tote. It cannot catch an unrecorded hold.
+  assert.deepEqual(
+    cases.filter((c) => !c.booked).map((c) => withCamera(c).good),
+    ['Counted', 'Not counted', 'Not counted', 'Counted by mistake', 'Not counted'],
+  )
+})
+test('Order loop closes, repeats safely and stops with a named owner', async () => {
+  const { run, steps } = await import('./src/loop.mjs')
+  // Each step is started by the event that the step before it created.
+  steps.slice(1).forEach((s, i) => assert.equal(s.on, steps[i].done))
+  const totals = (r) => [r.closed, r.supplied, r.passed, r.shipped, r.stock]
+  assert.deepEqual(totals(run()), [true, 40, 40, 40, 20])
+  // Lose the answer at every step in turn: the result must not change.
+  for (let n = 1; n <= steps.length; n++) {
+    const r = run({ lostReply: n })
+    assert.deepEqual(totals(r), [true, 40, 40, 40, 20])
+    assert.equal(r.log.filter((x) => x.repeat).length, 1)
+  }
+  // Silence or a false sender at any step stops there and names an owner.
+  for (let n = 1; n <= steps.length; n++) {
+    const quiet = run({ silent: n }), fake = run({ forged: n })
+    assert.deepEqual([quiet.closed, quiet.at, quiet.shipped], [false, n, 0])
+    assert.equal(quiet.log.filter((x) => x.state === 'silent').length, 3)
+    assert.ok(quiet.owner)
+    assert.deepEqual([fake.at, fake.shipped, fake.owner], [n, 0, 'Security lead'])
+    assert.equal(fake.log.some((x) => x.step === n && x.state === 'received'), false)
+  }
+  const wrong = run({ bay: 'B3' }), short = run({ stock: 30 }), failed = run({ pass: 39 })
+  assert.deepEqual([wrong.at, wrong.supplied, wrong.shipped], [6, 0, 0])
+  assert.deepEqual([short.at, short.picked, short.stock, short.owner], [2, 0, 30, 'Buyer'])
+  assert.deepEqual([failed.at, failed.shipped, failed.owner], [8, 0, 'Quality lead'])
+})
+test('Orbit accepts only whole, signed, current messages and records', async () => {
+  const { run, steps } = await import('./src/loop.mjs')
+  for (let n = 1; n <= steps.length; n++)
+    for (const set of [{ changed: n }, { replayed: n }]) {
+      const r = run(set)
+      assert.deepEqual([r.at, r.shipped, r.owner], [n, 0, 'Security lead'])
+    }
+  // A trusted system passes on a record that its maker did not sign.
+  for (const source of ['qa', 'fleet', 'station']) {
+    const r = run({ falseRecord: source })
+    assert.deepEqual([r.at, r.supplied, r.owner], [6, 0, 'Security lead'])
+  }
+})
+test('Orbit advises, plant control decides, and the plant runs without Orbit', async () => {
+  const { run } = await import('./src/loop.mjs')
+  const no = run({ bayClear: false })
+  assert.deepEqual([no.at, no.supplied, no.route[6]], [7, 0, { from: 'Orbit', to: 'Plant control' }])
+  const off = run({ offline: true })
+  assert.deepEqual([off.closed, off.shipped], [true, 40])
+  assert.equal(off.log.some((x) => x.from === 'Orbit' || x.to === 'Orbit'), false)
+  // By hand is not a way round the check.
+  assert.deepEqual([run({ offline: true, bay: 'B3' }).supplied, run({ offline: true, falseRecord: 'fleet' }).supplied], [0, 0])
+})
+test('A saved log shows any later change', async () => {
+  const { run, saveLog, checkLog } = await import('./src/loop.mjs')
+  const good = saveLog(run()), copy = (f) => { const x = JSON.parse(JSON.stringify(good)); f(x); return x }
+  assert.equal(checkLog(copy(() => {})), '')
+  for (const [i] of good.entries.entries()) {
+    assert.notEqual(checkLog(copy((x) => (x.entries[i].second += 1))), '')
+    assert.notEqual(checkLog(copy((x) => x.entries.splice(i, 1))), '')
+  }
+  assert.notEqual(checkLog(copy((x) => x.entries.push(x.entries[0]))), '')
+  assert.notEqual(checkLog(good, 'ab'.repeat(32)), '')
+})
+test('Assembly line keeps its counts straight', async () => {
+  const { runLine, modes, ORDER, FULL } = await import('./src/line.mjs')
+  const [camera, button, late] = modes.map((m) => runLine(m))
+  for (const frames of [camera, button, late]) {
+    const end = frames.at(-1)
+    assert.deepEqual([end.tested, end.passed, end.held, end.made], [ORDER, ORDER - 1, 1, ORDER - 1])
+    assert.ok(Math.abs(end.used.reduce((a, b) => a + b) - end.kwh) < 1e-9)
+    for (const f of frames) for (const b of f.bins) assert.ok(b === null || (b >= 0 && b <= FULL))
+    frames.slice(1).forEach((f, i) => assert.ok(f.kwh > frames[i].kwh))
+  }
+  // Calling too late makes the line wait, take longer and use more energy.
+  assert.equal(camera.at(-1).waited, 0)
+  assert.ok(late.at(-1).waited > 0 && late.length > camera.length && late.at(-1).kwh > camera.at(-1).kwh)
+})

@@ -303,3 +303,6 @@ export function mountPlans(node, props) {
 }
 export {community} from './community.jsx'
 export {handoff} from './handoff.jsx'
+export {twin} from './twin.js'
+export {loop} from './loop-view.js'
+export {lineView} from './line-view.js'

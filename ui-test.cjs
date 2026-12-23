@@ -99,7 +99,10 @@ async function verify() {
   for (const [i, label] of ['REVIEW', 'REVIEW', 'MATCH', 'MATCH'].entries()) {
     bench.querySelectorAll('.choices button')[i].click()
     await settle()
-    assert.equal(bench.querySelector('h2').textContent, label)
+    assert.equal(bench.querySelector('.verdict .mono').textContent, label)
+    assert.match(bench.querySelector('h2').textContent, label === 'MATCH' ? /Records agree/ : /Do not count yet/)
+    assert.equal(bench.querySelectorAll('.choices [aria-pressed=true]').length, 1)
+    assert.equal(bench.querySelectorAll('.flagged').length, i === 0 ? 1 : 0)
   }
   const lab = $('community')
   const tap = async (label) => {
