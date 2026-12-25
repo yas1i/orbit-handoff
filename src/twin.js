@@ -692,7 +692,7 @@ paths.D1 = route([V(-0.3, 1.2), V(-0.3, -7.1), V(3.5, -7.1), V(3.5, -11.7)])
 // pointing the way it moves. Routes keep to their own side and never overlap.
 const head = new T.Shape([[-0.2, -0.24], [0.28, 0], [-0.2, 0.24]].map(([x, y]) => new T.Vector2(x, y)))
 const headShape = new T.ShapeGeometry(head).rotateX(-Math.PI / 2)
-function lane(path, c, clear = []) {
+function lane(path, c, clear = [], spots = null) {
   const ink = mat(c, { roughness: 0.9 }), L = path.getLength(), n = Math.round(L / 0.12), at = [], index = []
   for (let k = 0; k <= n; k++) {
     const p = path.getPointAt(k / n), d = path.getTangentAt(k / n)
@@ -707,8 +707,10 @@ function lane(path, c, clear = []) {
   strip.material.side = T.DoubleSide
   strip.receiveShadow = true
   site.add(strip)
-  for (let k = 0, m = Math.max(1, Math.round(L / 2.6)); k < m; k++) {
-    const u = (k + 0.5) / m, p = path.getPointAt(u), d = path.getTangentAt(u)
+  // Evenly spaced, or at the given distances along the route.
+  const m = Math.max(1, Math.round(L / 2.6))
+  for (const u of spots ? spots.map((s) => s / L) : Array.from({ length: m }, (_, k) => (k + 0.5) / m)) {
+    const p = path.getPointAt(u), d = path.getTangentAt(u)
     // None on a bend or where two routes cross.
     if (Math.abs(d.x * d.z) > 0.02 || clear.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 1)) continue
     const a = new T.Mesh(headShape, ink)
@@ -722,7 +724,7 @@ lane(route([V(-20, -7.1), V(-1.7, -7.1), V(-1.7, 2.8), V(bays.B3, 2.8), V(bays.B
 lane(route([V(-20, 2.8), V(-2.6, 2.8)]), PARTS)
 for (const x of [bays.B1, bays.B2]) lane(new T.LineCurve3(V(x, 2.8), V(x, 6.5)), PARTS, [[x, 4.2]])
 lane(route([V(0.7, -1.9), V(-0.3, -1.9), V(-0.3, -7.1), V(3.5, -7.1), V(3.5, -10)], 0.7), DONE)
-lane(route([V(20.6, 4.2), V(-2, 4.2), V(-2, 6.4)]), '#b5622a', [[bays.B1, 4.2], [bays.B2, 4.2], [bays.B3, 4.2]])
+lane(route([V(20.6, 4.2), V(-2, 4.2), V(-2, 6.4)]), '#b5622a', [], [bays.B3 + (bays.B3 - bays.B2) / 2, (bays.B3 + bays.B2) / 2, (bays.B2 + bays.B1) / 2, bays.B1 - (bays.B2 - bays.B1) / 2].map((x) => 20.6 - x)) // halfway between the bay lanes it crosses
 let trail
 
 // Yard and lorries, shown only for deliveries going out
