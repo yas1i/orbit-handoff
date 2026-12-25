@@ -82,6 +82,10 @@ box(site, 46, 0.5, 0.42, 0, 4.6, -15.1, '#46535f')
 box(site, 0.42, 0.5, 30, -23.1, 4.6, 0, '#46535f')
 for (let x = -20; x < 22; x += 5) box(site, 0.03, 0.01, 30, x, 0.006, 0, '#a9adb2')
 for (let z = -12; z < 15; z += 5) box(site, 46, 0.01, 0.03, 0, 0.006, z, '#a9adb2')
+// Back wall: ribs, a cable run and high windows
+for (let x = -22; x < 23; x += 1.15) box(site, 0.07, 3.3, 0.06, x, 1.7, -14.9, '#cfd4d8')
+box(site, 45.8, 0.1, 0.1, 0, 3.42, -14.86, '#2f6fb5')
+for (let x = -21.4; x < 22; x += 2.3) box(site, 2.05, 0.72, 0.05, x, 3.95, -14.9, '#a9c6dc', { roughness: 0.12, metalness: 0.2 })
 let layer = 0
 function paint(w, d, x, z, c) {
   // Each mark sits a hair above the last one, so they never flicker.
@@ -103,13 +107,6 @@ line(-2.4, -5.9, -2.4, 2.1, LANE); line(0.4, -5.9, 0.4, 2.1, LANE)
 line(-20.6, -8.2, 11, -8.2, LANE); line(-20.6, -5.95, -2.4, -5.95, LANE); line(0.4, -5.95, 11, -5.95, LANE)
 for (let x = -19; x < 21; x += 2.6) if (Math.abs(x + 1) > 1.8) paint(1, 0.09, x, 3.5, '#f5f6f7')
 for (let z = -4.8; z < 1.5; z += 2) paint(0.09, 0.9, -1, z, '#f5f6f7')
-function arrow(x, z, turn) {
-  const m = new T.Mesh(new T.CircleGeometry(0.42, 3), mat('#f5f6f7'))
-  m.rotation.set(-Math.PI / 2, 0, turn)
-  m.position.set(x, 0.035, z)
-  site.add(m)
-}
-arrow(-1, 1, -Math.PI / 2); arrow(3.4, 3.5, 0); arrow(9, 3.5, 0); arrow(-14, -7.1, 0); arrow(-8, -7.1, 0)
 // Walkway for people along the front, with crossings
 paint(43.5, 1.5, 0, 13.7, '#8fa0b0'); line(-21.8, 12.9, 21.8, 12.9, '#f5f6f7'); line(-21.8, 14.5, 21.8, 14.5, '#f5f6f7')
 for (const x of [-4.9, 21]) for (let z = 5.5; z < 12.8; z += 0.9) paint(1.3, 0.45, x, z, '#f5f6f7')
@@ -127,7 +124,7 @@ hatch(21.4, -5, 2.2, 2.6)
 hatch(5.6, -9.2, 8.2, 1.1)
 for (const [x, z] of [[-1, -13], [-1, 13], [12.2, -6.6], [-21, 13]]) {
   box(site, 0.45, 5.2, 0.45, x, 2.6, z, '#858e97')
-  box(site, 0.62, 1, 0.62, x, 0.5, z, '#f2b544')
+  for (let k = 0; k < 5; k++) box(site, 0.62, 0.2, 0.62, x, 0.1 + k * 0.2, z, k % 2 ? '#23282e' : '#f2b544')
 }
 // Dock doors
 const doors = [3.5, 7.7].map((x) => {
@@ -135,13 +132,18 @@ const doors = [3.5, 7.7].map((x) => {
   box(site, 3.3, 0.22, 0.4, x, 3.4, -14.8, '#f2b544')
   const door = new T.Group()
   door.position.set(x, 3.3, -14.8)
-  box(door, 3, 3.3, 0.14, 0, -1.65, 0, '#66717c')
-  for (let y = 0.4; y < 3.2; y += 0.5) box(door, 2.9, 0.05, 0.05, 0, -y, 0.09, '#939da6')
+  box(door, 3, 3.3, 0.14, 0, -1.65, 0, '#f1f3f5')
+  for (let y = 0.55; y < 3.2; y += 0.55) box(door, 3, 0.03, 0.03, 0, -y, 0.08, '#b4bcc4')
+  for (const s of [-1, 1]) box(door, 0.62, 0.3, 0.04, s * 0.7, -1.38, 0.08, '#1b2129', { roughness: 0.15 })
+  for (const s of [-1, 1]) {
+    box(site, 0.2, 0.7, 0.3, x + s * 1.66, 0.6, -14.78, '#23282e')
+    for (let k = 0; k < 5; k++) cyl(site, 0.11, 0.2, x + s * 1.95, 0.1 + k * 0.2, -14.2, k % 2 ? '#23282e' : '#f2b544')
+  }
   site.add(door)
   return door
 })
 // Racks. Repeated parts are drawn together to keep the page fast.
-const cartons = [], uprights = [], beams = [], pallets = []
+const cartons = [], uprights = [], beams = [], pallets = [], smallBins = []
 for (const z of [-12.4, -9.2, -5]) {
   for (let i = 0; i <= 7; i++) for (const dz of [-0.6, 0.6]) uprights.push([-20.5 + i * 2.35, 2.2, z + dz, 0.13, 4.4, 0.13])
   for (let l = 0; l < 3; l++) {
@@ -150,6 +152,11 @@ for (const z of [-12.4, -9.2, -5]) {
     for (let i = 0; i < 7; i++) {
       const x = -19.32 + i * 2.35
       pallets.push([x, y + 0.12, z, 2, 0.1, 1.15])
+      if (z === -5) {
+        // Small parts sit in coloured bins on the rack nearest the lane.
+        for (let a = 0; a < 6; a++) for (let b = 0; b < 3; b++) for (let h = 0; h < 2; h++) if (rnd() > 0.08) smallBins.push([x + (a - 2.5) * 0.335, y + 0.34 + h * 0.36, z + (b - 1) * 0.37, 0.3, 0.3, 0.33])
+        continue
+      }
       if (rnd() < 0.13) continue
       const w = 0.62
       for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) {
@@ -173,38 +180,81 @@ function many(rows, c, colours) {
   site.add(m)
 }
 many(cartons, '#ffffff', ['#c99a62', '#d6ab77', '#b98852', '#e0bd8e', '#8fa8c4'])
+many(smallBins, '#ffffff', ['#3d8a5a', '#e0b02a', '#2f6fb5', '#e8ebee', '#3d8a5a', '#c9d2da'])
 many(uprights, '#34618f')
 many(beams, '#e9853f')
 many(pallets, '#8c6a45')
-// Office
+// Office on legs, with stairs. Machines and lockers stand underneath.
 const office = new T.Group()
-office.position.set(17.2, 0, -11)
+office.position.set(17.4, 0, -11.2)
 site.add(office)
-box(office, 9.4, 2.9, 6.6, 0, 1.45, 0, '#e2e5e8')
-box(office, 9.8, 0.25, 7, 0, 3, 0, '#333e4a')
-for (let x = -3.6; x <= 3.6; x += 1.8) box(office, 1.45, 1.3, 0.08, x, 1.75, 3.32, '#9db9d0', { roughness: 0.15, metalness: 0.3 })
-for (const [x, z] of [[-3, -1], [0, 0.6], [2.6, -1.2]]) box(office, 1.5, 0.6, 1.1, x, 3.4, z, '#b4bac0')
+const DECK = 2.5
+box(office, 10, 0.18, 7, 0, DECK, 0, '#d9dde1')
+box(office, 10.1, 0.24, 0.08, 0, DECK, 3.52, '#8a2f3c')
+box(office, 0.08, 0.24, 7.1, -5.04, DECK, 0, '#8a2f3c')
+for (const x of [-4.8, -1.6, 1.6, 4.8]) for (const z of [-3.2, 0, 3.35]) box(office, 0.14, DECK, 0.14, x, DECK / 2, z, '#23282e')
+box(office, 7.6, 2.1, 5, 1.1, DECK + 1.14, -0.8, '#e9ecee')
+box(office, 7.9, 0.2, 5.3, 1.1, DECK + 2.28, -0.8, '#2f363e')
+for (let k = 0; k < 6; k++) box(office, 1.12, 1.25, 0.05, -2.02 + k * 1.24, DECK + 1.25, 1.72, k === 2 ? '#3a4550' : '#a9c6dc', { roughness: 0.12, metalness: 0.2 })
+for (let k = 0; k < 7; k++) box(office, 0.07, 1.4, 0.07, -2.64 + k * 1.24, DECK + 1.25, 1.75, '#23282e')
+for (const y of [0.6, 1.25, 1.9]) box(office, 7.5, 0.06, 0.07, 1.1, DECK + y, 1.75, '#23282e')
+for (let k = 0; k < 3; k++) box(office, 0.05, 1.25, 1.35, -2.72, DECK + 1.25, -2.4 + k * 1.5, '#a9c6dc', { roughness: 0.12, metalness: 0.2 })
+for (const y of [0.5, 1]) { box(office, 10, 0.05, 0.05, 0, DECK + y, 3.45, '#23282e'); box(office, 0.05, 0.05, 6.9, -4.95, DECK + y, 0, '#23282e') }
+for (let x = -4.95; x < 5; x += 1.1) box(office, 0.05, 1, 0.05, x, DECK + 0.55, 3.45, '#23282e')
+for (let k = 0; k < 10; k++) box(office, 0.3, 0.06, 1, -5.15 - k * 0.27, DECK - 0.12 - k * 0.245, 2.7, '#d9dde1')
+for (const z of [2.2, 3.2]) { const rail = box(office, 3.75, 0.07, 0.06, -6.4, DECK / 2 + 0.75, z, '#8a2f3c'); rail.rotation.z = 0.737 }
+for (const x of [-3.2, -0.6]) { box(office, 1.5, 1.05, 1.1, x, 0.53, 1.6, '#2f7f83'); box(office, 0.6, 0.34, 0.04, x - 0.2, 0.78, 2.17, '#a9c6dc'); box(office, 1.2, 0.12, 0.8, x, 1.12, 1.6, '#23282e') }
+for (let k = 0; k < 4; k++) box(office, 0.6, 1.8, 0.55, 1.9 + k * 0.66, 0.9, 1.4, k % 2 ? '#e2e5e8' : '#cfd4d8')
+box(office, 0.75, 0.95, 0.75, -4.1, 0.48, 3.0, '#c0392f')
 // Conveyor
 const conv = new T.Group()
 conv.position.set(-13, 0, 9)
 site.add(conv)
-function belt(w, d, x, z) {
-  box(conv, w, 0.18, d, x, 0.92, z, '#2f3943')
-  const along = w > d
-  for (const s of [-1, 1]) box(conv, along ? w : 0.09, 0.26, along ? 0.09 : d, x + (along ? 0 : (s * w) / 2), 0.98, z + (along ? (s * d) / 2 : 0), '#5d6b78')
-  for (let k = -0.5; k <= 0.51; k += 0.25) box(conv, 0.12, 0.85, 0.12, x + (along ? k * (w - 0.4) : 0), 0.42, z + (along ? 0 : k * (d - 0.4)), '#7b858f')
+const loopShape = (w, d, r) => {
+  const p = new T.Shape()
+  p.moveTo(-w + r, -d); p.lineTo(w - r, -d); p.absarc(w - r, -d + r, r, -Math.PI / 2, 0); p.lineTo(w, d - r); p.absarc(w - r, d - r, r, 0, Math.PI / 2)
+  p.lineTo(-w + r, d); p.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI); p.lineTo(-w, -d + r); p.absarc(-w + r, -d + r, r, Math.PI, Math.PI * 1.5)
+  return p
 }
-belt(13, 1.1, 0, -3); belt(13, 1.1, 0, 3); belt(1.1, 5, -6, 0); belt(1.1, 5, 6, 0)
+function ring(out, inn, y, h, c, o) {
+  // out and inn are [half width, half depth, corner radius]
+  const p = loopShape(...out)
+  p.holes.push(new T.Path(loopShape(...inn).getPoints(10)))
+  const m = new T.Mesh(new T.ExtrudeGeometry(p, { depth: h, bevelEnabled: false, curveSegments: 10 }), mat(c, o))
+  m.rotation.x = -Math.PI / 2
+  m.position.y = y
+  m.castShadow = m.receiveShadow = true
+  conv.add(m)
+}
+const RAIL = '#2f6fb5'
+ring([6.5, 3.5, 1.9], [5.5, 2.5, 0.9], 0.8, 0.1, '#59646f')
+ring([6.58, 3.58, 1.98], [6.48, 3.48, 1.88], 0.78, 0.26, RAIL)
+ring([5.52, 2.52, 0.92], [5.42, 2.42, 0.82], 0.78, 0.26, RAIL)
+ring([6.86, 3.86, 2.26], [6.78, 3.78, 2.18], 0.012, 0.012, LANE)
+const loop = new T.CurvePath(), loopPoints = loopShape(6, 3, 1.4).getPoints(12).map((p) => new T.Vector3(p.x, 0, -p.y))
+loopPoints.push(loopPoints[0].clone())
+for (let i = 1; i < loopPoints.length; i++) if (loopPoints[i].distanceTo(loopPoints[i - 1]) > 1e-4) loop.add(new T.LineCurve3(loopPoints[i - 1], loopPoints[i]))
+const rollerAt = []
+for (let k = 0, n = 150; k < n; k++) { const p = loop.getPointAt(k / n), d = loop.getTangentAt(k / n); rollerAt.push([p.x, p.z, Math.atan2(-d.z, d.x)]) }
+for (let k = 0; k < 24; k++) { const p = loop.getPointAt(k / 24), d = loop.getTangentAt(k / 24); for (const s of [-1, 1]) box(conv, 0.08, 0.8, 0.08, p.x - d.z * s * 0.48, 0.4, p.z + d.x * s * 0.48, '#4a545e') }
+for (const x of [-3.2, 0.7]) {
+  // Branches where picked goods leave the loop
+  box(conv, 0.86, 0.1, 1.7, x, 0.85, -1.62, '#59646f')
+  for (const s of [-1, 1]) { box(conv, 0.08, 0.26, 1.75, x + s * 0.47, 0.9, -1.62, RAIL); box(conv, 0.08, 0.8, 0.08, x + s * 0.42, 0.4, -0.85, '#4a545e') }
+  for (let z = -2.4; z < -0.75; z += 0.22) rollerAt.push([x, z, Math.PI / 2])
+  box(conv, 0.5, 0.42, 0.5, x, 1.17, -1.15, '#d6ab77')
+}
+const rollers = new T.InstancedMesh(new T.CylinderGeometry(0.075, 0.075, 0.86, 10).rotateX(Math.PI / 2), mat('#dfe4e8', { roughness: 0.35 }), rollerAt.length)
+{ const o = new T.Object3D(); rollerAt.forEach(([x, z, r], i) => { o.position.set(x, 0.9, z); o.rotation.y = r; o.updateMatrix(); rollers.setMatrixAt(i, o.matrix) }) }
+rollers.castShadow = rollers.receiveShadow = true
+conv.add(rollers)
 const riding = []
-for (let i = 0; i < 11; i++) riding.push(box(conv, 0.75, 0.5 + (i % 3) * 0.12, 0.7, 0, 1.3, 0, ['#d6ab77', '#8fa8c4', '#c99a62'][i % 3]))
+for (let i = 0; i < 13; i++) riding.push(box(conv, 0.62, 0.36 + (i % 3) * 0.12, 0.56, 0, 0.98 + (0.36 + (i % 3) * 0.12) / 2, 0, ['#d6ab77', '#8fa8c4', '#c99a62'][i % 3]))
 function ride(t) {
-  const L = 36
   riding.forEach((m, i) => {
-    let s = (i * (L / 11) + t * 14) % L
-    if (s < 12) m.position.set(-6 + s, m.position.y, -3)
-    else if (s < 18) m.position.set(6, m.position.y, -3 + s - 12)
-    else if (s < 30) m.position.set(6 - (s - 18), m.position.y, 3)
-    else m.position.set(-6, m.position.y, 3 - (s - 30))
+    const k = (i / riding.length + t * 0.4) % 1, p = loop.getPointAt(k), d = loop.getTangentAt(k)
+    m.position.set(p.x, m.position.y, p.z)
+    m.rotation.y = Math.atan2(-d.z, d.x)
   })
 }
 // Assembly line, right to left. A dome camera hangs over each of the six cells.
@@ -450,6 +500,71 @@ for (let i = 0; i < 9; i++) {
   if (i !== 4) box(site, 1.1, 0.5 + rnd() * 0.8, 0.95, x, 0.5, z, ['#d6ab77', '#8fa8c4'][i % 2])
 }
 
+// Loose stock, carts, cages and barrels: the things that fill a working floor
+function stack(x, z, layers, c = ['#d6ab77', '#c99a62', '#b98852'], turn = 0) {
+  const g = new T.Group()
+  g.position.set(x, 0, z)
+  g.rotation.y = turn
+  for (const dz of [-0.45, 0, 0.45]) box(g, 1.3, 0.09, 0.14, 0, 0.05, dz, '#8c6a45')
+  box(g, 1.3, 0.05, 1.1, 0, 0.12, 0, '#a07c52')
+  for (let l = 0; l < layers; l++) for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) if (l < layers - 1 || rnd() > 0.3) box(g, 0.4, 0.34, 0.5, (a - 1) * 0.42, 0.33 + l * 0.36, (b - 0.5) * 0.53, c[Math.floor(rnd() * c.length)])
+  site.add(g)
+}
+stack(-17.6, -1.6, 3); stack(-15.9, -1.5, 2, undefined, 0.08); stack(-15.4, 0.4, 4); stack(-13.6, 0.5, 3, undefined, -0.06)
+stack(10.6, -12.6, 3); stack(10.7, -11.1, 2, ['#8fa8c4', '#aebfd0'])
+for (let i = 0; i < 3; i++) {
+  // Carts for the pickers
+  const x = -9.4 + i * 1.75
+  box(site, 1.35, 0.1, 0.8, x, 0.34, 0.6, '#c9a066')
+  for (const dx of [-0.62, 0.62]) { box(site, 0.05, 0.8, 0.75, x + dx, 0.75, 0.6, '#23282e'); for (const dz of [-0.3, 0.3]) cyl(site, 0.13, 0.08, x + dx * 0.8, 0.14, 0.6 + dz, '#23282e').rotation.x = Math.PI / 2 }
+  box(site, 0.55, 0.36, 0.5, x - 0.25, 0.57, 0.6, ['#d6ab77', '#3d8a5a', '#8fa8c4'][i])
+}
+for (const [x, z] of [[-3, 12], [-5.9, 1]].slice(0, 1)) {
+  // Open steel cage for returns
+  box(site, 1.3, 0.1, 0.9, x, 0.16, z, '#e0662a')
+  for (const dx of [-0.65, 0, 0.65]) for (const dz of [-0.45, 0.45]) box(site, 0.06, 0.95, 0.06, x + dx, 0.6, z + dz, '#e0662a')
+  for (const y of [0.45, 0.75, 1.05]) { for (const dz of [-0.45, 0.45]) box(site, 1.34, 0.05, 0.05, x, y, z + dz, '#e0662a'); for (const dx of [-0.65, 0.65]) box(site, 0.05, 0.05, 0.9, x + dx, y, z, '#e0662a') }
+  box(site, 0.7, 0.4, 0.55, x - 0.15, 0.42, z, '#8fa8c4')
+}
+for (const [x, z, c] of [[-0.45, 6.95, '#2f6fb5'], [-0.45, 7.65, '#3d8a5a'], [-0.45, 8.35, '#2f6fb5']]) { cyl(site, 0.29, 0.85, x, 0.43, z, c); for (const y of [0.28, 0.58]) cyl(site, 0.31, 0.04, x, y, z, c); cyl(site, 0.25, 0.03, x, 0.87, z, '#23282e') }
+// Counterbalance forklift. It faces the way it drives, forks first.
+function forklift() {
+  const g = new T.Group(), Y = '#f0b429', K = '#23282e'
+  const b = new T.Mesh(new RoundedBoxGeometry(1.25, 0.62, 0.95, 3, 0.1), mat(Y, { roughness: 0.4 }))
+  b.position.set(-0.35, 0.55, 0)
+  b.castShadow = b.receiveShadow = true
+  g.add(b)
+  box(g, 0.34, 0.55, 0.96, -0.98, 0.72, 0, K)
+  box(g, 0.45, 0.1, 0.5, -0.45, 0.92, 0, K); box(g, 0.1, 0.45, 0.5, -0.7, 1.15, 0, K)
+  for (const x of [-0.82, 0.2]) for (const z of [-0.42, 0.42]) box(g, 0.06, 1.25, 0.06, x, 1.42, z, K)
+  box(g, 1.15, 0.06, 0.95, -0.31, 2.05, 0, K)
+  for (const z of [-0.26, 0.26]) { box(g, 0.08, 2.1, 0.09, 0.42, 1.12, z, K); box(g, 1.05, 0.06, 0.13, 1, 0.12, z, '#7b858f') }
+  box(g, 0.06, 0.5, 0.8, 0.5, 0.4, 0, K)
+  for (const [x, r] of [[-0.8, 0.22], [0.12, 0.27]]) for (const z of [-0.46, 0.46]) cyl(g, r, 0.18, x, r, z, '#16191d').rotation.x = Math.PI / 2
+  cyl(g, 0.06, 0.12, -0.75, 2.14, 0, '#ff8a1f', { emissive: '#ff8a1f', emissiveIntensity: 1.4 })
+  // Driver, seated. Layer 1, like everyone else, so the cameras leave them out.
+  const d = new T.Group()
+  const body = new T.Mesh(new RoundedBoxGeometry(0.3, 0.55, 0.46, 3, 0.1), mat('#ff8a1f'))
+  body.position.set(-0.5, 1.25, 0)
+  const head = new T.Mesh(new T.SphereGeometry(0.15, 16, 12), mat('#b98262'))
+  head.position.set(-0.48, 1.66, 0)
+  const cap = new T.Mesh(new T.SphereGeometry(0.18, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#f5f6f7', { roughness: 0.4 }))
+  cap.position.set(-0.48, 1.69, 0)
+  d.add(body, head, cap)
+  for (const z of [-0.2, 0.2]) { box(d, 0.42, 0.1, 0.1, -0.24, 1.36, z, '#ff8a1f'); box(d, 0.4, 0.13, 0.14, -0.24, 1, z * 0.7, '#2b3646') }
+  d.traverse((m) => { m.layers.set(1); m.castShadow = true })
+  g.add(d)
+  g.driver = d
+  scene.add(g)
+  return g
+}
+function palletLoad(c) {
+  const g = new T.Group()
+  box(g, 1.2, 0.12, 1, 0, 0.06, 0, '#8c6a45')
+  for (let l = 0; l < 2; l++) for (const a of [-0.5, 0.5]) for (const q of [-0.5, 0.5]) box(g, 0.56, 0.4, 0.46, a * 1.16, 0.33 + l * 0.41, q * 0.96, c[(l + (a > 0) + (q > 0)) % c.length])
+  scene.add(g)
+  return g
+}
 // Mobile robots
 function amr(colour) {
   const g = new T.Group()
@@ -553,9 +668,15 @@ function route(points, r = 1.1) {
 const hero = amr('#5aa9ff')
 const heroTote = tote('#2f6fe0')
 const others = [
-  [route([V(-20, 3.5), V(-8, 3.5), V(-4.6, 3.5)]), '#5aa9ff', 0.05, 1],
-  [route([V(-20, -7.1), V(-6, -7.1)]), '#5aa9ff', 0, 0.75],
-].map(([path, c, a, b], i) => ({ path, a, b, g: amr(c), load: tote('#d6ab77') }))
+  [route([V(-20, 2.8), V(-8, 2.8), V(-4.6, 2.8)]), '#5aa9ff', 0.05, 1],
+  [route([V(-20, -7.1), V(-6, -7.1)]), '', 0, 0.75],
+].map(([path, c, a, b]) => ({ path, a, b, g: c ? amr(c) : forklift(), load: c ? tote('#d6ab77') : palletLoad(['#d6ab77', '#c99a62']), fork: !c }))
+// Where a load sits: on top of a robot, or on the forks in front.
+function carry(o) {
+  o.load.position.copy(o.g.position).setY(o.fork ? 0.16 : 0.64)
+  if (o.fork) o.load.position.add(new T.Vector3(1.12, 0, 0).applyAxisAngle(o.load.up, o.g.rotation.y))
+  o.load.rotation.y = o.g.rotation.y
+}
 function place(g, path, k) {
   k = Math.min(0.9999, Math.max(0, k))
   const p = path.getPointAt(k), d = path.getTangentAt(k)
@@ -564,13 +685,44 @@ function place(g, path, k) {
 }
 // One supply vehicle for each cell that uses parts
 const supply = cells.filter((c) => c.part).map(() => ({ g: amr('#ffb84d'), load: tote('#d6ab77') }))
-const paths = Object.fromEntries(Object.entries(bays).map(([k, x]) => [k, route([V(-13, -7.1), V(-1, -7.1), V(-1, 3.5), V(x, 3.5), V(x, BZ - 0.2)])]))
+const paths = Object.fromEntries(Object.entries(bays).map(([k, x]) => [k, route([V(-13, -7.1), V(-1.7, -7.1), V(-1.7, 2.8), V(x, 2.8), V(x, BZ - 0.2)])]))
 flow(route([V(21, LINE), V(12, LINE), V(4.4, LINE)]), '#e9edf0', 1.3, 0.62, 0.955, true)
-flow(paths.B2, PARTS, 1.7, 0.8, 0.05)
-for (let i = 0; i < 4; i++) flow(new T.LineCurve3(V(cellX[i] + 0.95, 6.3), V(cellX[i] + 0.95, 1.9)), PARTS, 1.4, 0.7, 0.05)
-flow(route([V(20.3, 4.35), V(8, 4.35), V(-2, 4.35), V(-2, 6.4)]), '#b5622a', 1.7, 0.7, 0.055)
-flow(route([V(0.9, -1), V(-1.7, -1), V(-1.7, -7.5), V(3.5, -7.5), V(3.5, -10.3)]), DONE, 1.5, 0.8, 0.052)
-paths.D1 = route([V(-1, 1.2), V(-1, -7.1), V(3.5, -7.1), V(3.5, -11.7)])
+paths.D1 = route([V(-0.3, 1.2), V(-0.3, -7.1), V(3.5, -7.1), V(3.5, -11.7)])
+// Floor routes: one thin line for each flow, with small arrows at even steps
+// pointing the way it moves. Routes keep to their own side and never overlap.
+const head = new T.Shape([[-0.2, -0.24], [0.28, 0], [-0.2, 0.24]].map(([x, y]) => new T.Vector2(x, y)))
+const headShape = new T.ShapeGeometry(head).rotateX(-Math.PI / 2)
+function lane(path, c, clear = []) {
+  const ink = mat(c, { roughness: 0.9 }), L = path.getLength(), n = Math.round(L / 0.12), at = [], index = []
+  for (let k = 0; k <= n; k++) {
+    const p = path.getPointAt(k / n), d = path.getTangentAt(k / n)
+    for (const s of [-1, 1]) at.push(p.x - d.z * s * 0.035, 0.042, p.z + d.x * s * 0.035)
+    if (k < n) index.push(k * 2, k * 2 + 2, k * 2 + 1, k * 2 + 1, k * 2 + 2, k * 2 + 3)
+  }
+  const shape = new T.BufferGeometry()
+  shape.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  shape.setIndex(index)
+  shape.computeVertexNormals()
+  const strip = new T.Mesh(shape, ink)
+  strip.material.side = T.DoubleSide
+  strip.receiveShadow = true
+  site.add(strip)
+  for (let k = 0, m = Math.max(1, Math.round(L / 2.6)); k < m; k++) {
+    const u = (k + 0.5) / m, p = path.getPointAt(u), d = path.getTangentAt(u)
+    // None on a bend or where two routes cross.
+    if (Math.abs(d.x * d.z) > 0.02 || clear.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 1)) continue
+    const a = new T.Mesh(headShape, ink)
+    a.position.set(p.x, 0.046, p.z)
+    a.rotation.y = Math.atan2(-d.z, d.x)
+    a.receiveShadow = true
+    site.add(a)
+  }
+}
+lane(route([V(-20, -7.1), V(-1.7, -7.1), V(-1.7, 2.8), V(bays.B3, 2.8), V(bays.B3, 6.5)]), PARTS, [[-1.7, 2.8]])
+lane(route([V(-20, 2.8), V(-2.6, 2.8)]), PARTS)
+for (const x of [bays.B1, bays.B2]) lane(new T.LineCurve3(V(x, 2.8), V(x, 6.5)), PARTS, [[x, 4.2]])
+lane(route([V(0.7, -1.9), V(-0.3, -1.9), V(-0.3, -7.1), V(3.5, -7.1), V(3.5, -10)], 0.7), DONE)
+lane(route([V(20.6, 4.2), V(-2, 4.2), V(-2, 6.4)]), '#b5622a', [[bays.B1, 4.2], [bays.B2, 4.2], [bays.B3, 4.2]])
 let trail
 
 // Yard and lorries, shown only for deliveries going out
@@ -766,7 +918,7 @@ function draw() {
   work(beat, tour || watched >= 0 ? Math.abs((beat % 2) - 1) : t)
   for (const o of others) {
     place(o.g, o.path, o.a + (o.b - o.a) * ease(t * 1.1))
-    if (o.load) { o.load.position.copy(o.g.position).setY(0.64); o.load.rotation.y = o.g.rotation.y }
+    carry(o)
   }
   doors.forEach((d, i) => (d.scale.y = c.booked && !i ? 1 - 0.92 * ease((t - 0.4) / 0.12) : 1))
   const drive = ease(t / 0.55), back = ease((t - 0.62) / 0.2)
